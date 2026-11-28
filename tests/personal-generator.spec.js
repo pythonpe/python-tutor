@@ -230,7 +230,6 @@ test('conserva una copia íntegra del original cuando se retira de la publicaci�
   revised.catalog.learningPaths = revised.catalog.learningPaths.map(path => ({ ...path, courseIds: path.courseIds.filter(id => id !== 'python-fundamentos') })).filter(path => path.courseIds.length);
   await serveCatalog(context, revised);
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar' }).click();
   await page.getByRole('button', { name: 'Explorar Ruta conservada' }).click();
   await expect(page.getByRole('heading', { name: 'Python Fundamentos', exact: true })).toBeVisible();
   await expect(page.getByText('Original retirado', { exact: true })).toBeVisible();
@@ -302,7 +301,6 @@ test('conserva la última versión válida del original antes de su retirada', a
   updateCourse(updated, 'python-fundamentos', course => { course.title = 'Python actualizado'; });
   await serveCatalog(context, updated);
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar' }).click();
   await page.getByRole('button', { name: 'Explorar Ruta actualizada' }).click();
   await expect(page.getByRole('heading', { name: 'Python actualizado' })).toBeVisible();
   const retired = publication('fixture-3');
@@ -310,7 +308,6 @@ test('conserva la última versión válida del original antes de su retirada', a
   retired.catalog.learningPaths = retired.catalog.learningPaths.map(path => ({ ...path, courseIds: path.courseIds.filter(id => id !== 'python-fundamentos') })).filter(path => path.courseIds.length);
   await serveCatalog(context, retired);
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar' }).click();
   await page.getByRole('button', { name: 'Explorar Ruta actualizada' }).click();
   await expect(page.getByRole('heading', { name: 'Python actualizado' })).toBeVisible();
 });

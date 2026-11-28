@@ -200,9 +200,9 @@ function revisionPublication(revision, exerciseId, summary) {
   return value;
 }
 async function activateRevision(page, context, value) {
+  await expect(page.getByText(/Ronda guardada/)).toBeVisible();
   await serveCatalog(context, value);
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar', exact: true }).click();
   await practice(page).click();
 }
 

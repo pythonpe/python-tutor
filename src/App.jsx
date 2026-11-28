@@ -134,7 +134,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
   const applyingPractice = useRef(false);
   useEffect(() => {
     if (!practiceRound || !practiceStorageAvailable || reviewingPractice) return;
-    if (practiceRound.archived) { setPracticeSaved(true); return; }
+    if (practiceRound.archived && practiceRound.entries.some(entry => entry.status !== "resolved")) { setPracticeSaved(true); return; }
     let cancelled = false;
     setPracticeSaved(false);
     if (!navigator.locks) { setPracticeStorageAvailable(false); return; }

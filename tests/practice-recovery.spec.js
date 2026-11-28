@@ -41,11 +41,9 @@ async function open(page, context, value) {
   await page.getByRole("button", { name: "Práctica", exact: true }).click();
 }
 async function activate(page, context, value) {
+  await expect(page.getByText(/Ronda guardada/)).toBeVisible();
   await serveCatalog(context, value);
   await page.reload();
-  await page
-    .getByRole("button", { name: "Recargar para actualizar", exact: true })
-    .click();
   await page.getByRole("button", { name: "Práctica", exact: true }).click();
 }
 

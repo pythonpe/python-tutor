@@ -17,7 +17,6 @@ async function topics(page, { path = 'Primeros pasos con Python', course = 'Pyth
 async function activate(page, context, value) {
   await serveCatalog(context, value);
   await page.reload();
-  await page.getByRole("button", { name: "Recargar para actualizar", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Cursos y rutas de aprendizaje", exact: true })).toBeVisible();
 }
 async function submit(page) {

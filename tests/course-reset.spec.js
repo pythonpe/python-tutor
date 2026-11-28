@@ -106,7 +106,6 @@ test('global reset includes courses retired from the catalog and their recovery 
   retired.catalog.learningPaths[0].courseIds = ['python-fundamentos'];
   await serveCatalog(context, retired);
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cursos y rutas de aprendizaje', exact: true })).toBeVisible();
   const kept = await page.evaluate(() => Object.fromEntries(window.__learnerTest.entries().filter(([key]) => key === 'python-tutor:catalog:v1' || (!key.includes('course-') && !key.includes('recovery:')))));
   await page.getByRole('button', { name: 'Reiniciar todo el aprendizaje', exact: true }).click();
@@ -119,7 +118,6 @@ test('global reset includes courses retired from the catalog and their recovery 
   expect(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, window.__learnerTest.getItem(key)])), Object.keys(kept))).toEqual(kept);
   await serveCatalog(context, publication('returned-reset'));
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar', exact: true }).click();
   await enterCourse(page, { course: 'Python Práctica' });
   await expect(page.getByText('0 / 12 ejercicios', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Tutor IA', exact: true }).click();
@@ -196,14 +194,12 @@ test('an approved exercise retired before course reset returns pending when repu
   updateCourse(retired, 'python-fundamentos', course => { course.topics[0].exercises.shift(); });
   await serveCatalog(context, retired);
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar', exact: true }).click();
   await enterCourse(page);
   await expect(page.getByText('0 / 11 ejercicios', { exact: true })).toBeVisible();
   await reset(page);
   await expect(page.getByRole('group', { name: 'Confirmar reinicio' })).not.toBeVisible();
   await serveCatalog(context, publication('exercise-returned-reset'));
   await page.reload();
-  await page.getByRole('button', { name: 'Recargar para actualizar', exact: true }).click();
   await enterCourse(page);
   await expect(page.getByText('0 / 12 ejercicios', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: /Ejercicios/ }).click();
