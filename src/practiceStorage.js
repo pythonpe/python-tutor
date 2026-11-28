@@ -237,7 +237,10 @@ export function loadPractice(publication) {
       const oldCourse = backup.courses[originalLocalId(entry.courseId) || entry.courseId];
       const oldExercise = oldCourse?.topics.find(topic => topic.id === entry.topicId)?.exercises.find(exercise => exercise.id === entry.id);
       const currentExercise = publication.courses[entry.courseId]?.topics.find(topic => topic.id === entry.topicId)?.exercises.find(exercise => exercise.id === entry.id);
-      return oldExercise && currentExercise && JSON.stringify(oldExercise) === JSON.stringify(currentExercise);
+      if (!oldExercise || !currentExercise) return false;
+      const {type: oldType = "code", ...oldFields} = oldExercise;
+      const {type: currentType = "code", ...currentFields} = currentExercise;
+      return oldType === currentType && JSON.stringify(oldFields) === JSON.stringify(currentFields);
     });
     const changed = saved.revision !== publication.catalog.revision && !migrated;
     if (changed && !complete)

@@ -81,7 +81,7 @@ test('recupera progreso y evaluación creados antes de la migración', async ({p
   const record = old.catalog.courses[0];
   const course = JSON.parse(old.files[record.file]);
   const direct = {schemaVersion:2,revision:'direct-new',learningPaths:[{id:'primeros-pasos',title:'Primeros pasos con Python',description:'Ruta',courseIds:[course.id]}],courses:[{id:course.id,title:course.title,description:course.description,assessmentFile:'assessment.json',topics:course.topics.map((t,i)=>({id:t.id,title:t.title,summary:t.summary,file:`topics/${i}.md`,exercisesFile:`exercises/${i}.json`}))}]};
-  const files = Object.fromEntries(course.topics.flatMap((t,i)=>[[`topics/${i}.md`,`# ${t.title}\n\nContenido`],[`exercises/${i}.json`,JSON.stringify(t.exercises)]]));
+  const files = Object.fromEntries(course.topics.flatMap((t,i)=>[[`topics/${i}.md`,`# ${t.title}\n\nContenido`],[`exercises/${i}.json`,JSON.stringify(t.exercises.map(exercise => ({...exercise, type:exercise.type || 'code'})))]]));
   files['assessment.json'] = JSON.stringify(course.assessment);
   const backup = {catalog:old.catalog,courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
   await page.addInitScript(({backup, course}) => {
@@ -109,7 +109,7 @@ test('conserva una ronda iniciada con el catálogo anterior', async ({page, cont
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2'])).not.toBeNull();
   const before = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
   const direct = {schemaVersion:2,revision:'direct-new',learningPaths:old.catalog.learningPaths,courses:courses.map(course=>({id:course.id,title:course.title,description:course.description,topics:course.topics.map((topic,i)=>({id:topic.id,title:topic.title,summary:topic.summary,file:`topics/${course.id}-${i}.md`,exercisesFile:`exercises/${course.id}-${i}.json`}))}))};
-  const files = Object.fromEntries(courses.flatMap(course=>course.topics.flatMap((topic,i)=>[[`topics/${course.id}-${i}.md`,`# ${topic.title}`],[`exercises/${course.id}-${i}.json`,JSON.stringify(topic.exercises)]])));
+  const files = Object.fromEntries(courses.flatMap(course=>course.topics.flatMap((topic,i)=>[[`topics/${course.id}-${i}.md`,`# ${topic.title}`],[`exercises/${course.id}-${i}.json`,JSON.stringify(topic.exercises.map(exercise => ({...exercise, type:exercise.type || 'code'})))]])));
   await context.unrouteAll({behavior:'wait'});
   await context.route(`${sourceBase}**`,route=>{const file=route.request().url().slice(sourceBase.length);return file==='catalog.json'?route.fulfill({json:direct}):files[file]?route.fulfill({body:files[file]}):route.fulfill({status:404});});
   await page.reload();
