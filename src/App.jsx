@@ -133,6 +133,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
   const applyingPractice = useRef(false);
   useEffect(() => {
     if (!practiceRound || !practiceStorageAvailable || reviewingPractice) return;
+    if (practiceRound.archived) { setPracticeSaved(true); return; }
     let cancelled = false;
     setPracticeSaved(false);
     if (!navigator.locks) { setPracticeStorageAvailable(false); return; }
@@ -1167,7 +1168,7 @@ function LearningWorkspace({
                   {topic.duration}
                 </span>
               </div>
-              {directTopics ? <DirectTopic topic={topic} embedded onLoaded={setDirectLesson} /> : lesson ? <div className="lesson-content">
+              {directTopics ? <DirectTopic topic={topic} session={session} embedded onLoaded={setDirectLesson} /> : lesson ? <div className="lesson-content">
                 <nav aria-label="Lecciones" className="lesson-selector">{topic.lessons.map(item => <button key={item.id} aria-current={item.id === lesson.id ? "page" : undefined} onClick={() => { if (item.id !== lesson.id) navigateLesson({ lessonId: item.id, lessonTab: "lesson" }); }}>{item.title}</button>)}</nav>
                 <LessonMarkdown lesson={lesson} session={session} />
               </div> : <div className="lesson-content">
@@ -1202,6 +1203,7 @@ function LearningWorkspace({
               topicTitle={topic.title}
               closeLabel="Cerrar Tutor"
               draftSession={session}
+              contextReady={!directTopics || !!directLesson}
               capture={() => captureContext({ course, topic: directTopics && directLesson ? {...topic, markdown:directLesson.markdown} : topic, ...(tab === "lesson" ? { lesson } : { exercise, ...context }) })}
             />
           </TopicTutor>
@@ -1354,14 +1356,15 @@ function DirectTopic({ course, topic, access, conversation, tutorOpen, setTutorO
   useEffect(() => {
     const controller = new AbortController();
     setState({});
+    onLoaded?.(null);
     loadTopic(topic.file, controller.signal).then(lesson => { setState({lesson}); onLoaded?.(lesson); }, error => {
       if (!controller.signal.aborted) setState({error: error.message});
     });
     return () => controller.abort();
   }, [topic.file, attempt]);
   return <section className="lesson-panel panel" key={topic.id}>
-    {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => setAttempt(value => value + 1)}>Reintentar</button></div>
-      : state.lesson ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, ...state.lesson}} session={{}} /></div>
+    {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => { onLoaded?.(null); setState({}); setAttempt(value => value + 1); }}>Reintentar</button></div>
+      : state.lesson ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, ...state.lesson}} session={session} /></div>
       : <p role="status">Cargando tema…</p>}
     {state.lesson && !embedded && <>
       <button className="tutor-launcher" onClick={() => setTutorOpen(true)} aria-expanded={tutorOpen} aria-controls="tutor-panel">Tutor IA</button>

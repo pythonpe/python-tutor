@@ -25,6 +25,7 @@ export function TutorPanel({
   topicId,
   topicTitle,
   capture,
+  contextReady = true,
   draftSession,
   closeLabel = "Cerrar tutor",
 }) {
@@ -56,7 +57,7 @@ export function TutorPanel({
   }
   const busy = !!state.active;
   async function send() {
-    if (!ready || busy || !message.trim()) return;
+    if (!ready || !contextReady || busy || !message.trim()) return;
     followLatest.current = true;
     const pending = conversation.send({
       scope,
@@ -94,6 +95,7 @@ export function TutorPanel({
           followLatest.current = node.scrollHeight - node.scrollTop - node.clientHeight < 80;
         }}>
         {notice}
+        {!contextReady && <p role="status">Espera a que cargue el tema para enviar una consulta.</p>}
         <button
           ref={deleteButton}
           className="secondary"
@@ -185,7 +187,7 @@ export function TutorPanel({
                 {exchange.attempts.at(-1).status !== "complete" && (
                   <button
                     className="secondary"
-                    disabled={!ready || busy}
+                    disabled={!ready || !contextReady || busy}
                     onClick={() =>
                       conversation.retry({
                         scope,
@@ -241,7 +243,7 @@ export function TutorPanel({
             }}
           />
         </label>
-        <button className="primary" disabled={!ready || busy} onClick={send}>
+        <button className="primary" disabled={!ready || !contextReady || busy} onClick={send}>
           Enviar
         </button>
         {busy && (

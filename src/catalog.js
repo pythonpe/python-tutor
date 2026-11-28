@@ -359,9 +359,13 @@ export async function loadCatalog({ signal } = {}) {
       } catch (error) { if (signal?.aborted) throw error; assessment = undefined; assessmentError = true; }
       // Cross-topic IDs remain a course-wide constraint.
       const seen = new Set();
-      for (const topic of topics) for (const exercise of topic.exercises) {
-        if (seen.has(exercise.id)) { topic.exercisesError = true; topic.exercises = []; break; }
-        seen.add(exercise.id);
+      for (const topic of topics) {
+        if (topic.exercises.some(exercise => seen.has(exercise.id))) {
+          topic.exercisesError = true;
+          topic.exercises = [];
+        } else {
+          for (const exercise of topic.exercises) seen.add(exercise.id);
+        }
       }
       return [course.id, {...course, topics, ...(assessment ? {assessment} : {}), ...(assessmentError ? {assessmentError} : {})}];
     })));

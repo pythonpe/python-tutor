@@ -77,8 +77,7 @@ export function Practice({
       )}
       {round.archived && (
         <p className="practice-warning">
-          Esta ronda completada pertenece a una revisión anterior. Puedes
-          consultar tus respuestas en modo de solo lectura.
+          {complete ? "Esta ronda completada pertenece a una revisión anterior. Puedes consultar tus respuestas en modo de solo lectura." : "Esta ronda pertenece a una revisión anterior y no podemos comprobar que sus ejercicios sean equivalentes. Puedes consultar tus respuestas en modo de solo lectura."}
         </p>
       )}
       {!current ? (

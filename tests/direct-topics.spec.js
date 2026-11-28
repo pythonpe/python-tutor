@@ -97,28 +97,35 @@ test('recupera progreso y evaluación creados antes de la migración', async ({p
   await expect(page.getByRole('heading',{name:'Tu resultado: 6 de 6'})).toBeVisible();
 });
 
-for (const hasBackup of [true, false]) test(`conserva una ronda anterior ${hasBackup ? 'con' : 'sin'} respaldo`, async ({page, context}) => {
+for (const mode of ['matching', 'matching-changed', 'none', 'different']) test(`conserva una ronda anterior: ${mode}`,  async ({page, context}) => {
   const {publication, serveCatalog} = await import('./fixtures/catalog.js');
   const old = publication('old-revision');
   const courses = old.catalog.courses.map(record => JSON.parse(old.files[record.file]));
   const backup = {catalog:old.catalog,courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
-  if (hasBackup) await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), backup);
+  if (mode !== 'none') await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), mode === 'different' ? {...backup,catalog:{...backup.catalog,revision:'other-revision'}} : backup);
   await serveCatalog(context,old);
   await page.goto('/');
   await page.getByRole('button',{name:'Práctica',exact:true}).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2'])).not.toBeNull();
-  const before = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
+  let before = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
+  if (mode !== 'matching') {
+    before.entries[0].snapshot.topic.explanation = []; before.entries[0].snapshot.topic.example = ''; before.entries[0].snapshot.topic.lessons = [{id:'old',markdown:'# Antigua'}];
+    await page.evaluate(value => window.__learnerTest.setItem('python-tutor:practice:v2', JSON.stringify(value)), before);
+    const selected=before.entries[0]; const exercise=courses.find(c=>c.id===(selected.courseId.startsWith('[')?JSON.parse(selected.courseId)[1]:selected.courseId)).topics.find(t=>t.id===selected.topicId).exercises.find(e=>e.id===selected.id);
+    if (exercise.type === 'choice') exercise.answerId=exercise.options.find(option=>option.id!==exercise.answerId).id; else exercise.check='False';
+  }
   const direct = {schemaVersion:2,revision:'direct-new',learningPaths:old.catalog.learningPaths,courses:courses.map(course=>({id:course.id,title:course.title,description:course.description,topics:course.topics.map((topic,i)=>({id:topic.id,title:topic.title,summary:topic.summary,file:`topics/${course.id}-${i}.md`,exercisesFile:`exercises/${course.id}-${i}.json`}))}))};
   const files = Object.fromEntries(courses.flatMap(course=>course.topics.flatMap((topic,i)=>[[`topics/${course.id}-${i}.md`,`# ${topic.title}`],[`exercises/${course.id}-${i}.json`,JSON.stringify(topic.exercises.map(exercise => ({...exercise, type:exercise.type || 'code'})))]])));
   await context.unrouteAll({behavior:'wait'});
   await context.route(`${sourceBase}**`,route=>{const file=route.request().url().slice(sourceBase.length);return file==='catalog.json'?route.fulfill({json:direct}):files[file]?route.fulfill({body:files[file]}):route.fulfill({status:404});});
   await page.reload();
   await page.getByRole('button',{name:'Práctica',exact:true}).click();
-  await expect(page.getByText('El catálogo cambió.',{exact:false})).toHaveCount(0);
-  await expect.poll(async () => (await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']))).revision).toBe('direct-new');
+  if (mode === 'matching') await expect.poll(async () => (await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']))).revision).toBe('direct-new');
+  else await expect(page.getByText(/no podemos comprobar que sus ejercicios sean equivalentes/)).toBeVisible();
   const after = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
   expect(after.id).toBe(before.id);
   expect(after.currentId).toBe(before.currentId);
+  if (mode !== 'matching') expect(after).toEqual(before);
 });
 
 test('el contenido publicado sirve ejercicios al abrir el tema', async ({page, context}) => {
@@ -158,6 +165,10 @@ test('carga recorridos por tema, mantiene cada aparición independiente y permit
   await players.nth(0).getByRole('button',{name:'Siguiente'}).click();
   await expect(players.nth(0)).toContainText('Segundo');
   await expect(players.nth(1)).toContainText('Primero');
+  await page.getByRole('button',{name:/Dos/}).click();
+  await page.getByRole('button',{name:/Uno/}).click();
+  await expect(players.nth(0)).toContainText('Segundo');
+  await expect(players.nth(1)).toContainText('Primero');
   fail = true;
   await page.getByRole('button',{name:/Dos/}).click();
   await page.getByRole('button',{name:/Uno/}).click();
@@ -193,4 +204,19 @@ test('reproduce recorridos de secuencia y colección en temas directos', async (
  const collection={type:'collection',groups:[{id:'lista',label:'Lista',elements:[{id:'rojo',key:'0',value:'rojo'}]}],steps:[{line:1,element:'rojo',explanation:'Lee rojo',output:'rojo'}]};
  await context.unrouteAll({behavior:'wait'});await context.route(`${sourceBase}**`,route=>{const f=route.request().url().slice(sourceBase.length);if(f==='catalog.json')return route.fulfill({json:catalog});if(f==='topics/uno.md')return route.fulfill({body:'# Uno\n\n```python\nprint(1)\n```\n\n[Recorrido](../walkthroughs/uno.json)'});if(f==='topics/dos.md')return route.fulfill({body:'# Dos\n\n```python\nprint("rojo")\n```\n\n[Recorrido](../walkthroughs/dos.json)'});if(f==='walkthroughs/uno.json')return route.fulfill({json:sequence});if(f==='walkthroughs/dos.json')return route.fulfill({json:collection});return route.fulfill({status:404});});
  await page.goto('/');await enterCourse(page,{path:'Ruta',course:'Curso'});await expect(page.getByRole('region',{name:'Recorrido interactivo'})).toBeVisible();await page.getByRole('region',{name:'Recorrido interactivo'}).getByRole('button',{name:'Siguiente'}).click();await expect(page.getByLabel('Salida del recorrido')).toHaveText('Listo');await page.getByRole('button',{name:/Dos/}).click();await expect(page.getByLabel('Salida del recorrido')).toHaveText('rojo');
+});
+
+test('un tema duplicado no contamina los IDs del tema siguiente', async ({page,context})=>{
+ const exercise=id=>({id,type:'choice',title:`Ejercicio ${id}`,prompt:`Pregunta ${id}`,hints:[],options:[{id:'si',text:'Sí'},{id:'no',text:'No'}],answerId:'si',retry:'Intenta',explanation:'Sí'});
+ const index={schemaVersion:2,revision:'dup',learningPaths:[{id:'ruta',title:'Ruta',description:'Ruta',courseIds:['curso']}],courses:[{id:'curso',title:'Curso',description:'Curso',topics:['uno','dos','tres'].map(id=>({id,title:id,summary:id,file:`topics/${id}.md`,exercisesFile:`exercises/${id}.json`}))}]};
+ await context.unrouteAll({behavior:'wait'});await context.route(`${sourceBase}**`,route=>{const file=route.request().url().slice(sourceBase.length);if(file==='catalog.json')return route.fulfill({json:index});if(file==='exercises/uno.json')return route.fulfill({json:[exercise('a')]});if(file==='exercises/dos.json')return route.fulfill({json:[exercise('b'),exercise('a')]});if(file==='exercises/tres.json')return route.fulfill({json:[exercise('b')]});return route.fulfill({body:'# Tema'});});
+ await page.goto('/');await enterCourse(page,{path:'Ruta',course:'Curso'});await page.getByRole('button',{name:/dos/}).click();await expect(page.getByRole('alert')).toContainText('ejercicios');await page.getByRole('button',{name:/tres/}).click();await page.getByRole('tab',{name:/Ejercicios/}).click();await expect(page.getByText('Pregunta b')).toBeVisible();
+});
+
+test('conserva el recorrido al cambiar de pestaña y volver al tema con ejercicios', async ({page,context})=>{
+ const exercise={id:'a',type:'choice',title:'Pregunta',prompt:'¿Sí?',hints:[],options:[{id:'si',text:'Sí'},{id:'no',text:'No'}],answerId:'si',retry:'Intenta',explanation:'Sí'};
+ const index={schemaVersion:2,revision:'session',learningPaths:[{id:'ruta',title:'Ruta',description:'Ruta',courseIds:['curso']}],courses:[{id:'curso',title:'Curso',description:'Curso',topics:[{id:'uno',title:'Uno',summary:'Uno',file:'topics/uno.md',exercisesFile:'exercises/uno.json'},{id:'dos',title:'Dos',summary:'Dos',file:'topics/dos.md'}]}]};
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" data-part="box"/></svg>';const walk={type:'svg',graphics:{scene:'walkthroughs/graphics/box.svg'},scenarios:[{id:'a',label:'A',graphic:'scene',steps:[{explanation:'Primero'},{explanation:'Segundo'}]}]};
+ await context.unrouteAll({behavior:'wait'});await context.route(`${sourceBase}**`,route=>{const f=route.request().url().slice(sourceBase.length);if(f==='catalog.json')return route.fulfill({json:index});if(f==='exercises/uno.json')return route.fulfill({json:[exercise]});if(f==='topics/uno.md')return route.fulfill({body:'# Uno\n\n[Visual](../walkthroughs/a.json)'});if(f==='topics/dos.md')return route.fulfill({body:'# Dos'});if(f==='walkthroughs/a.json')return route.fulfill({json:walk});return route.fulfill({body:svg});});
+ await page.goto('/');await enterCourse(page,{path:'Ruta',course:'Curso'});const player=page.getByRole('region',{name:'Recorrido interactivo'});await player.getByRole('button',{name:'Siguiente'}).click();await page.getByRole('tab',{name:/Ejercicios/}).click();await page.getByRole('tab',{name:'Lección'}).click();await expect(player).toContainText('Segundo');await page.getByRole('button',{name:/Dos/}).click();await page.getByRole('button',{name:/Uno/}).click();await expect(player).toContainText('Segundo');
 });
