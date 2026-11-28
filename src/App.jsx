@@ -1,3 +1,4 @@
+import { loadTopic } from "./catalog.js";
 import LessonMarkdown from './LessonMarkdown.jsx';
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -868,13 +869,13 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                     >
                       <span>{String(index + 1).padStart(2, "0")}</span>
                       {item.title}
-                      {item.exercises.every((exercise) =>
+                      {item.exercises.length > 0 && item.exercises.every((exercise) =>
                         completed.includes(exercise.id),
                       ) && <span className="topic-completed">Completado</span>}
                     </button>
                   ))}
                 </div>
-                <LearningWorkspace
+                {publication.directTopics ? <DirectTopic topic={topic} /> : <LearningWorkspace
                   personalExecutionFor={(exercise) => personalExecution(course.id, exercise, personalExecutionFor)}
                   course={course}
                   key={`${course.id}:${topic.id}:${workspaceVersion}`}
@@ -901,7 +902,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                   tutorOpen={tutorOpen}
                   setTutorOpen={setTutorOpen}
                   onConfigure={() => setSettingsOpen(true)}
-                />
+                />}
                 {course.assessment && (
                   <section className="assessment-invite">
                     <span>
@@ -1335,4 +1336,22 @@ function FinalAssessment({ course, result, onResult, onBack }) {
       </div>
     </section>
   );
+}
+
+function DirectTopic({ topic }) {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState({});
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({});
+    loadTopic(topic.file, controller.signal).then(markdown => setState({markdown}), error => {
+      if (!controller.signal.aborted) setState({error: error.message});
+    });
+    return () => controller.abort();
+  }, [topic.file, attempt]);
+  return <section className="lesson-panel panel" key={topic.id}>
+    {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => setAttempt(value => value + 1)}>Reintentar</button></div>
+      : state.markdown ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, markdown:state.markdown}} session={{}} /></div>
+      : <p role="status">Cargando tema…</p>}
+  </section>;
 }

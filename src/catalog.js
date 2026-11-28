@@ -305,14 +305,45 @@ function parse(text, at) {
   }
 }
 export async function loadCatalog({ signal } = {}) {
-  const catalog = validateCatalog(
-    parse(
-      await (
-        await download(new URL("catalog.json", catalogBaseUrl), signal)
-      ).text(),
-      "catalog",
-    ),
-  );
+  const raw = parse(await (await download(new URL("catalog.json", catalogBaseUrl), signal)).text(), "catalog");
+  if (raw.schemaVersion === 2) {
+    text(raw.revision, "catalog.revision");
+    list(raw.courses, "catalog.courses");
+    list(raw.learningPaths, "catalog.learningPaths");
+    const records = raw.courses;
+    unique(records.map(course => course.id), "catalog.courses");
+    for (const course of records) {
+      object(course, "course"); slug(course.id, "course.id"); fields(course, ["title", "description"], "course");
+      validateIcon(course.icon);
+      list(course.topics, "course.topics");
+      unique(course.topics.map(topic => topic.id), "course.topics");
+      for (const topic of course.topics) {
+        object(topic, "topic"); slug(topic.id, "topic.id"); fields(topic, ["title", "summary"], "topic");
+        validateIcon(topic.icon);
+        if (topic.duration !== undefined) text(topic.duration, "topic.duration");
+        courseFileUrl(topic.file);
+        requireValue(topic.file.endsWith(".md"), "topic.file debe terminar en .md");
+      }
+    }
+    unique(raw.learningPaths.map(path => path.id), "catalog.learningPaths");
+    const included = new Set();
+    for (const path of raw.learningPaths) {
+      object(path, "learningPath"); slug(path.id, "learningPath.id"); fields(path, ["title", "description"], "learningPath");
+      validateIcon(path.icon);
+      list(path.courseIds, "learningPath.courseIds"); unique(path.courseIds, "learningPath.courseIds");
+      for (const id of path.courseIds) { requireValue(records.some(course => course.id === id), "curso inexistente"); included.add(id); }
+    }
+    requireValue(records.every(course => included.has(course.id)), "todo curso debe pertenecer a una ruta");
+    const courses = Object.fromEntries(records.map(course => [course.id, {...course, topics: course.topics.map(topic => ({...topic, exercises: []}))}]));
+    const iconFiles = Object.fromEntries(await Promise.all(publicationIcons(raw, courses).map(async icon => {
+      const bytes = await (await download(courseFileUrl(icon.file), signal)).arrayBuffer();
+      const source = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(bytes);
+      await verifyIconSource(icon, source);
+      return [icon.file, source];
+    })));
+    return { directTopics: true, catalog: raw, courses, iconFiles };
+  }
+  const catalog = validateCatalog(raw);
   const courseFiles = {};
   const courses = await Promise.all(
     catalog.courses.map(async (record) => {
@@ -344,4 +375,10 @@ export async function loadCatalog({ signal } = {}) {
     return [icon.file, source];
   })));
   return { catalog, courses: courseMap, courseFiles, iconFiles };
+}
+
+export async function loadTopic(file, signal) {
+  const source = await (await download(courseFileUrl(file), signal)).text();
+  text(source, "topic.markdown");
+  return source;
 }

@@ -25,7 +25,7 @@ export default function LessonMarkdown({lesson, session}) {
         for (let i = 0; i < node.children.length; i++) {
           const child = node.children[i];
           const index = occurrences.findIndex(item => item.start === child.position?.start.offset);
-          if (index >= 0) {
+          if (index >= 0 && walkthroughs[index]) {
             const item = walkthroughs[index];
             if (item.walkthrough.code && occurrences[index].codeStart !== null) { node.children.splice(i - 1, 1); i--; }
             node.children[i] = { type:'text', value:'', data:{hName:'lesson-walkthrough', hProperties:{index}} };

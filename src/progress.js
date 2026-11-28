@@ -40,9 +40,9 @@ export function courseProgress(course, progress) {
   return {
     approved,
     total,
-    percentage: Math.round((approved / total) * 100),
+    percentage: total ? Math.round((approved / total) * 100) : 0,
     status:
-      approved === total
+      total > 0 && approved === total
         ? "Completado"
         : approved
           ? "En progreso"

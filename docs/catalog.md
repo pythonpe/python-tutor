@@ -1,3 +1,11 @@
+# Connected direct-topic index (schema version 2)
+
+The current publisher serves `catalog.json` as a small navigation index. It contains `schemaVersion: 2`, a nonempty `revision`, ordered `learningPaths` (`id`, `title`, `description`, `courseIds`) and ordered `courses` (`id`, `title`, `description`, `topics`). Each topic has a stable `id`, `title`, `summary`, optional `duration`, and a relative `file` ending in `.md`. IDs are lowercase ASCII slugs; IDs are unique within their collection, paths reference existing courses without duplicates, and every course belongs to a path. Files must remain in the publication directory: absolute URLs, dot segments, empty path segments, percent encoding, backslashes, queries, fragments and redirects are rejected. Optional icons retain the v1 validated SVG and SHA-256 contract; omission uses local category artwork. The source index uses icon paths and the publisher emits hashed references.
+
+The app fetches the index when started, without restoring a catalog backup or requesting topic Markdown. Opening a topic fetches its Markdown with `cache: no-store`; reopening it fetches again. Failures affect only that topic and offer Retry. Markdown renders without raw HTML, retains fenced examples and labels the supported NOTE, TIP, IMPORTANT, WARNING and CAUTION blockquotes. This cut contains no exercise, tutor-context or linked walkthrough loading; subsequent tickets extend the same index. Learner storage and historical conversation records are not deleted. The publisher validates the index and every Markdown reference before copying the authored files and index to `public`; uploads should include topic files before the index. Topic files are intentionally mutable so corrections are visible on the next access.
+
+The remaining sections document historical v1 publications and do not describe the v2 startup flow.
+
 # Remote learning catalog
 
 The app reads one public source, `https://www.ider.ninja/python-tutor-content/`, configured in `src/catalog.js`. It requests `catalog.json` on opening or reloading. There is no source selector or compiled course fallback. Operating that source and publishing real lessons are separate work; this change does not deploy it. The source must allow public cross-origin requests from the app.
