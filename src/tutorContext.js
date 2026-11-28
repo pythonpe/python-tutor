@@ -15,7 +15,7 @@ export function captureContext({
 }) {
   if (!exercise) return {
     course: { id: course.id, title: course.title },
-    topic: lesson ? { id: topic.id, title: topic.title } : { id: topic.id, title: topic.title, summary: topic.summary || "", explanation: [...(topic.explanation || [])], example: topic.example || "", takeaway: topic.takeaway || "" },
+    topic: typeof topic.markdown === "string" ? { id: topic.id, title: topic.title, markdown: topic.markdown } : lesson ? { id: topic.id, title: topic.title } : { id: topic.id, title: topic.title, summary: topic.summary || "", explanation: [...(topic.explanation || [])], example: topic.example || "", takeaway: topic.takeaway || "" },
     ...(lesson ? { lesson: { id: lesson.id, title: lesson.title, markdown: lesson.markdown } } : {}),
   };
   const capturedExercise = {

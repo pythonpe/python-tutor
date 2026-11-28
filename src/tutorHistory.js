@@ -53,10 +53,12 @@ function validCapture(capture, courseId, topicId) {
       "explanation",
       "example",
       "takeaway",
+      "markdown",
     ]) ||
     capture.topic.id !== topicId ||
     !nonEmptyText(capture.topic.title) ||
     !(hasOnly(capture.topic, ["id", "title"]) ||
+      (hasOnly(capture.topic, ["id", "title", "markdown"]) && text(capture.topic.markdown)) ||
       (text(capture.topic.summary) && Array.isArray(capture.topic.explanation) &&
        capture.topic.explanation.every(text) && text(capture.topic.example) && text(capture.topic.takeaway))) ||
     (capture.exercise !== undefined && (!record(capture.exercise) ||

@@ -390,7 +390,7 @@ test("study and tutor stay separate for original and personal courses with equal
   await page.route(/\/src\/CatalogBootstrap\.jsx(?:\?.*)?$/, async (route) => {
     const response = await route.fetch();
     const original = await response.text();
-    const marker = "setPublication(composed);";
+    const marker = "setPublication(value);";
     expect(original).toContain(marker);
     const source = original.replace(marker, `setPublication(((publication) => {
       const originalId = JSON.stringify(["original", "python-fundamentos"]);
@@ -402,7 +402,7 @@ test("study and tutor stay separate for original and personal courses with equal
       publication.catalog.courses.push({ ...publication.catalog.courses[0], id: personalId });
       for (const path of publication.catalog.learningPaths) path.courseIds.push(personalId);
       return publication;
-    })(composed));`);
+    })(value));`);
     await route.fulfill({ response, body: source });
   });
 
