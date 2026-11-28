@@ -233,7 +233,16 @@ export function loadPractice(publication) {
         return damaged();
     }
     const backup = publication.migrationBackup;
-    const migrated = backup?.catalog.revision === saved.revision && saved.entries.every(entry => {
+    const legacySnapshots = !backup && publication.directTopics && saved.entries.every(entry => {
+      const topic = publication.courses[entry.courseId]?.topics.find(item => item.id === entry.topicId);
+      const exercise = topic?.exercises.find(item => item.id === entry.id);
+      const old = entry.snapshot;
+      // v1 snapshots retain their legacy lesson fields; v2 snapshots do not.
+      if (!exercise || !(old.topic.example || old.topic.explanation.length)) return false;
+      const current = snapshotEntry({course:publication.courses[entry.courseId], topic, exercise});
+      return JSON.stringify(old.exercise) === JSON.stringify(current.exercise);
+    });
+    const migrated = legacySnapshots || backup?.catalog.revision === saved.revision && saved.entries.every(entry => {
       const oldCourse = backup.courses[originalLocalId(entry.courseId) || entry.courseId];
       const oldExercise = oldCourse?.topics.find(topic => topic.id === entry.topicId)?.exercises.find(exercise => exercise.id === entry.id);
       const currentExercise = publication.courses[entry.courseId]?.topics.find(topic => topic.id === entry.topicId)?.exercises.find(exercise => exercise.id === entry.id);

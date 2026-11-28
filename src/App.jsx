@@ -120,7 +120,8 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
   const access = useTutorAccess({ beforeApply: conversation.cancel });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tutorOpen, setTutorOpen] = useState(false);
-  const [practiceRecovery] = useState(() => loadPractice(publication));
+  const resourcesIncomplete = Object.values(courses).some(course => course.assessmentError || course.topics.some(topic => topic.exercisesError));
+  const [practiceRecovery] = useState(() => resourcesIncomplete ? {round:null, storageAvailable:false} : loadPractice(publication));
   const [practiceRound, setPracticeRound] = useState(practiceRecovery.round);
   const [practiceStorageAvailable, setPracticeStorageAvailable] = useState(
     practiceRecovery.storageAvailable,
@@ -357,6 +358,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
             Cursos y rutas
           </button>
           <button
+            disabled={resourcesIncomplete}
             className={`nav ${view === "practice" ? "active" : ""}`}
             aria-current={view === "practice" ? "page" : undefined}
             onClick={() =>
@@ -780,7 +782,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                         {item.duration && <span>{item.duration}</span>}
                       </div>
                     </div>
-                    {approved === item.exercises.length && (
+                    {!item.exercisesError && item.exercises.length > 0 && approved === item.exercises.length && (
                       <span className="topic-done">
                         <Icon name="check" />
                         Completado
@@ -875,6 +877,8 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                     </button>
                   ))}
                 </div>
+                {topic.exercisesError && <div role="alert">No se pudieron cargar los ejercicios de este tema. <button onClick={() => window.location.reload()}>Reintentar</button></div>}
+                {course.assessmentError && <div role="alert">No se pudo cargar la evaluación. <button onClick={() => window.location.reload()}>Reintentar</button></div>}
                 {publication.directTopics && !topic.exercises.length ? <DirectTopic
                   course={course} topic={topic} access={access} conversation={conversation}
                   tutorOpen={tutorOpen} setTutorOpen={setTutorOpen} onConfigure={() => setSettingsOpen(true)}

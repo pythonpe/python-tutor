@@ -97,12 +97,12 @@ test('recupera progreso y evaluación creados antes de la migración', async ({p
   await expect(page.getByRole('heading',{name:'Tu resultado: 6 de 6'})).toBeVisible();
 });
 
-test('conserva una ronda iniciada con el catálogo anterior', async ({page, context}) => {
+for (const hasBackup of [true, false]) test(`conserva una ronda anterior ${hasBackup ? 'con' : 'sin'} respaldo`, async ({page, context}) => {
   const {publication, serveCatalog} = await import('./fixtures/catalog.js');
   const old = publication('old-revision');
   const courses = old.catalog.courses.map(record => JSON.parse(old.files[record.file]));
   const backup = {catalog:old.catalog,courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
-  await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), backup);
+  if (hasBackup) await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), backup);
   await serveCatalog(context,old);
   await page.goto('/');
   await page.getByRole('button',{name:'Práctica',exact:true}).click();
@@ -173,4 +173,16 @@ test('carga recorridos por tema, mantiene cada aparición independiente y permit
   await page.getByRole('button',{name:/Dos/}).click();
   await page.getByRole('button',{name:/Uno/}).click();
   await expect(page.getByRole('alert')).toContainText('No se pudo cargar el tema');
+});
+
+test('un archivo de ejercicios inaccesible no impide abrir otro tema', async ({page, context}) => {
+  const exercise = {id:'prueba',type:'choice',title:'Pregunta',prompt:'¿Sí?',hints:[],options:[{id:'si',text:'Sí'},{id:'no',text:'No'}],answerId:'si',retry:'Intenta',explanation:'Sí'};
+  const catalog = {schemaVersion:2,revision:'test',learningPaths:[{id:'ruta',title:'Ruta',description:'Ruta',courseIds:['curso']}],courses:[{id:'curso',title:'Curso',description:'Curso',topics:[{id:'uno',title:'Uno',summary:'Uno',file:'topics/uno.md',exercisesFile:'exercises/uno.json'},{id:'dos',title:'Dos',summary:'Dos',file:'topics/dos.md',exercisesFile:'exercises/dos.json'}]}]};
+  await context.unrouteAll({behavior:'wait'});
+  await context.route(`${sourceBase}**`, route => {const file=route.request().url().slice(sourceBase.length); if(file==='catalog.json') return route.fulfill({json:catalog}); if(file==='exercises/uno.json') return route.fulfill({status:503}); if(file==='exercises/dos.json') return route.fulfill({json:[exercise]}); if(file.endsWith('.md')) return route.fulfill({body:'# Tema\n\nContenido'}); return route.fulfill({status:404});});
+  await page.goto('/'); await enterCourse(page,{path:'Ruta',course:'Curso'});
+  await expect(page.getByRole('alert')).toContainText('ejercicios');
+  await page.getByRole('button',{name:/Dos/}).click();
+  await page.getByRole('tab',{name:/Ejercicios/}).click();
+  await expect(page.getByText('¿Sí?')).toBeVisible();
 });

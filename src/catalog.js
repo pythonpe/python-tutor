@@ -337,18 +337,33 @@ export async function loadCatalog({ signal } = {}) {
     }
     requireValue(records.every(course => included.has(course.id)), "todo curso debe pertenecer a una ruta");
     const courses = Object.fromEntries(await Promise.all(records.map(async course => {
-      const topics = await Promise.all(course.topics.map(async topic => ({...topic, exercises: topic.exercisesFile ? parse(await (await download(courseFileUrl(topic.exercisesFile), signal)).text(), topic.exercisesFile) : []})));
-      const assessment = course.assessmentFile ? parse(await (await download(courseFileUrl(course.assessmentFile), signal)).text(), course.assessmentFile) : undefined;
-      const hydrated = {...course, topics, ...(assessment ? {assessment} : {})};
-      // Reuse the v1 exercise and assessment validation without fetching Markdown.
-      for (const topic of topics) {
-        requireValue(Array.isArray(topic.exercises) && (!topic.exercisesFile || topic.exercises.length > 0), "topic.exercises debe ser una lista no vacía");
-        requireValue(topic.exercises.every(exercise => ["code", "choice"].includes(exercise.type)), "exercise.type es obligatorio");
-      }
-      if (course.assessmentFile) requireValue(assessment && typeof assessment === "object" && !Array.isArray(assessment), "assessment inválida");
       const dummy = {id:"placeholder", title:"placeholder", prompt:"placeholder", hints:[], starter:"", check:"True", success:"placeholder", retry:"placeholder"};
-      validateCourse({...hydrated, schemaVersion:1, topics:topics.map((topic, i) => ({...topic, explanation:['placeholder'], example:'placeholder', takeaway:'placeholder', exercises: topic.exercises.length ? topic.exercises : [{...dummy, id:`placeholder-${i}`}]}))}, course.id);
-      return [course.id, hydrated];
+      const validate = (topics, assessment) => validateCourse({...course, schemaVersion:1, topics:topics.map((topic, i) => ({...topic, explanation:['placeholder'], example:'placeholder', takeaway:'placeholder', exercises:topic.exercises.length ? topic.exercises : [{...dummy,id:`placeholder-${i}`}]})), ...(assessment ? {assessment} : {})}, course.id);
+      const topics = await Promise.all(course.topics.map(async topic => {
+        if (!topic.exercisesFile) return {...topic, exercises:[]};
+        try {
+          const exercises = parse(await (await download(courseFileUrl(topic.exercisesFile), signal)).text(), topic.exercisesFile);
+          requireValue(Array.isArray(exercises) && exercises.length > 0 && exercises.every(item => ["code", "choice"].includes(item.type)), "ejercicios inválidos");
+          validate([{...topic, exercises}]);
+          return {...topic, exercises};
+        } catch (error) {
+          if (signal?.aborted) throw error;
+          return {...topic, exercises:[], exercisesError:true};
+        }
+      }));
+      let assessment, assessmentError = false;
+      if (course.assessmentFile) try {
+        assessment = parse(await (await download(courseFileUrl(course.assessmentFile), signal)).text(), course.assessmentFile);
+        requireValue(assessment && typeof assessment === "object" && !Array.isArray(assessment), "assessment inválida");
+        validate([{...topics[0], exercises:[]}], assessment);
+      } catch (error) { if (signal?.aborted) throw error; assessment = undefined; assessmentError = true; }
+      // Cross-topic IDs remain a course-wide constraint.
+      const seen = new Set();
+      for (const topic of topics) for (const exercise of topic.exercises) {
+        if (seen.has(exercise.id)) { topic.exercisesError = true; topic.exercises = []; break; }
+        seen.add(exercise.id);
+      }
+      return [course.id, {...course, topics, ...(assessment ? {assessment} : {}), ...(assessmentError ? {assessmentError} : {})}];
     })));
     const iconFiles = Object.fromEntries(await Promise.all(publicationIcons(raw, courses).map(async icon => {
       const bytes = await (await download(courseFileUrl(icon.file), signal)).arrayBuffer();
