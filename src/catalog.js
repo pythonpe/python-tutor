@@ -395,5 +395,23 @@ export async function loadCatalog({ signal } = {}) {
 export async function loadTopic(file, signal) {
   const source = await (await download(courseFileUrl(file), signal)).text();
   text(source, "topic.markdown");
-  return source;
+  const occurrences = lessonOccurrences(source);
+  const walkthroughs = await Promise.all(occurrences.map(async ({url, code}) => {
+    requireValue(!/[:\\%?#]/.test(url) && !url.startsWith('/'), 'referencia de recorrido inválida');
+    const resolved = new URL(url, courseFileUrl(file));
+    requireValue(resolved.href.startsWith(catalogBaseUrl), 'recorrido fuera de la fuente');
+    const relative = resolved.href.slice(catalogBaseUrl.length);
+    courseFileUrl(relative);
+    const walkthrough = parse(await (await download(resolved.href, signal)).text(), relative);
+    requireValue(walkthrough?.type === 'svg' && walkthrough.graphics && typeof walkthrough.graphics === 'object' && !Array.isArray(walkthrough.graphics), 'recorrido SVG inválido');
+    const graphics = await Promise.all(Object.entries(walkthrough.graphics).map(async ([id, path]) => {
+      requireValue(typeof path === 'string' && /^walkthroughs\/graphics\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(path), 'gráfico inválido');
+      return [id, await (await download(courseFileUrl(path), signal)).text()];
+    }));
+    walkthrough.graphics = Object.fromEntries(graphics);
+    requireValue(!walkthrough.code || code !== null, 'el recorrido requiere código Python adyacente');
+    validateWalkthrough(walkthrough, code || '');
+    return {code: walkthrough.code ? code : null, walkthrough};
+  }));
+  return {markdown: source, walkthroughs};
 }

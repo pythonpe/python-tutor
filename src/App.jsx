@@ -1346,14 +1346,14 @@ function DirectTopic({ topic }) {
   useEffect(() => {
     const controller = new AbortController();
     setState({});
-    loadTopic(topic.file, controller.signal).then(markdown => setState({markdown}), error => {
+    loadTopic(topic.file, controller.signal).then(lesson => setState({lesson}), error => {
       if (!controller.signal.aborted) setState({error: error.message});
     });
     return () => controller.abort();
   }, [topic.file, attempt]);
   return <section className="lesson-panel panel" key={topic.id}>
     {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => setAttempt(value => value + 1)}>Reintentar</button></div>
-      : state.markdown ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, markdown:state.markdown}} session={{}} /></div>
+      : state.lesson ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, ...state.lesson}} session={{}} /></div>
       : <p role="status">Cargando tema…</p>}
   </section>;
 }
