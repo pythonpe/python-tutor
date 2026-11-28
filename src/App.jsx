@@ -28,6 +28,7 @@ import { useTutorAccess } from "./tutorAccess.js";
 import { TutorPanel, TutorSettings } from "./TutorAccess.jsx";
 import { createConversationService } from "./tutorConversation.js";
 import { captureContext } from "./tutorContext.js";
+import { visibleWalkthrough } from "./walkthroughState.js";
 import { Icon } from "./Icon.jsx";
 import { ExerciseWorkspace } from "./ExerciseWorkspace.jsx";
 import { Practice } from "./Practice.jsx";
@@ -1204,7 +1205,7 @@ function LearningWorkspace({
               closeLabel="Cerrar Tutor"
               draftSession={session}
               contextReady={!directTopics || !!directLesson}
-              capture={() => captureContext({ course, topic: directTopics && directLesson ? {...topic, markdown:directLesson.markdown} : topic, ...(tab === "lesson" ? { lesson } : { exercise, ...context }) })}
+              capture={() => captureContext({ course, topic: directTopics && directLesson ? {...topic, markdown:directLesson.markdown} : topic, ...(tab === "lesson" ? { lesson, walkthrough: !directTopics && !lesson && topic.walkthrough ? visibleWalkthrough(topic.walkthrough, topic.example, session.walkthrough) : undefined } : { exercise, ...context }) })}
             />
           </TopicTutor>
         </div>

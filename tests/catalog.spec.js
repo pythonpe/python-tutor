@@ -74,7 +74,7 @@ test("shows initial loading until every course is valid and retry recovers a fai
 const invalidCatalogs = [
   [
     "unknown catalog version",
-    (value) => (value.catalog.schemaVersion = 2),
+    (value) => (value.catalog.schemaVersion = 999),
     "schemaVersion",
   ],
   ["missing revision", (value) => delete value.catalog.revision, "revision"],

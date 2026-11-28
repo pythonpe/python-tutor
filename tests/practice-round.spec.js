@@ -581,8 +581,10 @@ test("keeps original and personal courses with the same local ID independent", a
   // Simulate composition of a personal course; the publisher remains unchanged.
   await page.route(/\/src\/CatalogBootstrap\.jsx(?:\?.*)?$/, async (route) => {
     const response = await route.fetch();
-    const source = (await response.text()).replace(
-      "setPublication(composed);",
+    const originalSource = await response.text();
+    expect(originalSource).toContain("setPublication(value);");
+    const source = originalSource.replace(
+      "setPublication(value);",
       `setPublication(((publication) => {
         const original = JSON.stringify(["original", "python-fundamentos"]);
         const personal = JSON.stringify(["personal", "python-fundamentos"]);
@@ -594,7 +596,7 @@ test("keeps original and personal courses with the same local ID independent", a
         publication.catalog.courses.push({ ...publication.catalog.courses[0], id: personal });
         publication.catalog.learningPaths[0].courseIds.push(personal);
         return publication;
-      })(composed));`,
+      })(value));`,
     );
     await route.fulfill({ response, body: source });
   });
