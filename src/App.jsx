@@ -1363,13 +1363,13 @@ function DirectTopic({ course, topic, access, conversation, tutorOpen, setTutorO
     {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => setAttempt(value => value + 1)}>Reintentar</button></div>
       : state.lesson ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, ...state.lesson}} session={{}} /></div>
       : <p role="status">Cargando tema…</p>}
-    {state.markdown && <>
+    {state.lesson && <>
       <button className="tutor-launcher" onClick={() => setTutorOpen(true)} aria-expanded={tutorOpen} aria-controls="tutor-panel">Tutor IA</button>
       <TopicTutor open={tutorOpen} onClose={() => setTutorOpen(false)}>
         <TutorPanel onClose={() => setTutorOpen(false)} onConfigure={onConfigure} access={access}
           conversation={conversation} courseId={course.id} topicId={topic.id} topicTitle={topic.title}
           closeLabel="Cerrar Tutor" draftSession={session}
-          capture={() => captureContext({ course, topic: { ...topic, markdown: state.markdown } })} />
+          capture={() => captureContext({ course, topic: { ...topic, markdown: state.lesson.markdown } })} />
       </TopicTutor>
     </>}
   </section>;
