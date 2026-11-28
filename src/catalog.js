@@ -315,12 +315,14 @@ export async function loadCatalog({ signal } = {}) {
     for (const course of records) {
       object(course, "course"); slug(course.id, "course.id"); fields(course, ["title", "description"], "course");
       validateIcon(course.icon);
+      if (course.assessmentFile !== undefined) { courseFileUrl(course.assessmentFile); requireValue(course.assessmentFile.endsWith(".json"), "course.assessmentFile debe terminar en .json"); }
       list(course.topics, "course.topics");
       unique(course.topics.map(topic => topic.id), "course.topics");
       for (const topic of course.topics) {
         object(topic, "topic"); slug(topic.id, "topic.id"); fields(topic, ["title", "summary"], "topic");
         validateIcon(topic.icon);
         if (topic.duration !== undefined) text(topic.duration, "topic.duration");
+        if (topic.exercisesFile !== undefined) { courseFileUrl(topic.exercisesFile); requireValue(topic.exercisesFile.endsWith(".json"), "topic.exercisesFile debe terminar en .json"); }
         courseFileUrl(topic.file);
         requireValue(topic.file.endsWith(".md"), "topic.file debe terminar en .md");
       }
@@ -334,7 +336,20 @@ export async function loadCatalog({ signal } = {}) {
       for (const id of path.courseIds) { requireValue(records.some(course => course.id === id), "curso inexistente"); included.add(id); }
     }
     requireValue(records.every(course => included.has(course.id)), "todo curso debe pertenecer a una ruta");
-    const courses = Object.fromEntries(records.map(course => [course.id, {...course, topics: course.topics.map(topic => ({...topic, exercises: []}))}]));
+    const courses = Object.fromEntries(await Promise.all(records.map(async course => {
+      const topics = await Promise.all(course.topics.map(async topic => ({...topic, exercises: topic.exercisesFile ? parse(await (await download(courseFileUrl(topic.exercisesFile), signal)).text(), topic.exercisesFile) : []})));
+      const assessment = course.assessmentFile ? parse(await (await download(courseFileUrl(course.assessmentFile), signal)).text(), course.assessmentFile) : undefined;
+      const hydrated = {...course, topics, ...(assessment ? {assessment} : {})};
+      // Reuse the v1 exercise and assessment validation without fetching Markdown.
+      for (const topic of topics) {
+        requireValue(Array.isArray(topic.exercises) && (!topic.exercisesFile || topic.exercises.length > 0), "topic.exercises debe ser una lista no vacía");
+        requireValue(topic.exercises.every(exercise => ["code", "choice"].includes(exercise.type)), "exercise.type es obligatorio");
+      }
+      if (course.assessmentFile) requireValue(assessment && typeof assessment === "object" && !Array.isArray(assessment), "assessment inválida");
+      const dummy = {id:"placeholder", title:"placeholder", prompt:"placeholder", hints:[], starter:"", check:"True", success:"placeholder", retry:"placeholder"};
+      validateCourse({...hydrated, schemaVersion:1, topics:topics.map((topic, i) => ({...topic, explanation:['placeholder'], example:'placeholder', takeaway:'placeholder', exercises: topic.exercises.length ? topic.exercises : [{...dummy, id:`placeholder-${i}`}]}))}, course.id);
+      return [course.id, hydrated];
+    })));
     const iconFiles = Object.fromEntries(await Promise.all(publicationIcons(raw, courses).map(async icon => {
       const bytes = await (await download(courseFileUrl(icon.file), signal)).arrayBuffer();
       const source = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(bytes);

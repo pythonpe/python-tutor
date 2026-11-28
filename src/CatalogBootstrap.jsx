@@ -3,6 +3,7 @@ import App from "./App.jsx";
 import { composePersonalPublication } from "./personalCatalog.js";
 import { originalPublication } from "./identity.js";
 import { loadCatalog } from "./catalog.js";
+import { readCatalogBackup } from "./catalogCache.js";
 
 export default function CatalogBootstrap() {
   const [publication, setPublication] = useState(null);
@@ -15,6 +16,7 @@ export default function CatalogBootstrap() {
     (async () => {
       try {
         const remote = await loadCatalog({ signal: controller.signal });
+        if (remote.directTopics) remote.migrationBackup = await readCatalogBackup();
         active.current = remote;
         const original = originalPublication(remote);
         const value = import.meta.env.DEV ? await composePersonalPublication(original, { refresh: true }) : original;

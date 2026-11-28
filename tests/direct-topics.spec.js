@@ -55,3 +55,83 @@ test('el índice directo verifica iconos antes de activarse y permite reintentar
   await expect(page.getByRole('button',{name:'Explorar Ruta'})).toBeVisible();
   await expect(page.locator('.resource-art img').first()).toHaveAttribute('src', /^data:image\/svg\+xml/);
 });
+
+test('el tema directo permite practicar sus ejercicios', async ({ page, context }) => {
+  const exercise = {id:'asignacion',type:'choice',title:'Asignación',prompt:'¿Qué hace?',hints:[],options:[{id:'si',text:'Asigna'},{id:'no',text:'Compara'}],answerId:'si',retry:'Intenta otra vez',explanation:'Asigna un valor'};
+  const catalog = {schemaVersion:2,revision:'test',learningPaths:[{id:'ruta',title:'Ruta',description:'Ruta',courseIds:['curso']}],courses:[{id:'curso',title:'Curso',description:'Curso',topics:[{id:'uno',title:'Uno',summary:'Tema',file:'topics/uno.md',exercisesFile:'exercises/uno.json'}]}]};
+  await context.unrouteAll({behavior:'wait'});
+  await context.route(`${sourceBase}**`, route => {
+    const file = route.request().url().slice(sourceBase.length);
+    if (file === 'catalog.json') return route.fulfill({json:catalog});
+    if (file === 'topics/uno.md') return route.fulfill({body:'# Uno\n\nContenido'});
+    if (file === 'exercises/uno.json') return route.fulfill({json:[exercise]});
+    return route.fulfill({status:404});
+  });
+  await page.goto('/');
+  await enterCourse(page,{path:'Ruta',course:'Curso'});
+  await page.getByRole('tab',{name:/Ejercicios/}).click();
+  await expect(page.getByText('¿Qué hace?')).toBeVisible();
+  await page.getByRole('tab',{name:'Lección'}).click();
+  await expect(page.getByText('Contenido')).toBeVisible();
+});
+
+test('recupera progreso y evaluación creados antes de la migración', async ({page, context}) => {
+  const {publication} = await import('./fixtures/catalog.js');
+  const old = publication('old-revision');
+  const record = old.catalog.courses[0];
+  const course = JSON.parse(old.files[record.file]);
+  const direct = {schemaVersion:2,revision:'direct-new',learningPaths:[{id:'primeros-pasos',title:'Primeros pasos con Python',description:'Ruta',courseIds:[course.id]}],courses:[{id:course.id,title:course.title,description:course.description,assessmentFile:'assessment.json',topics:course.topics.map((t,i)=>({id:t.id,title:t.title,summary:t.summary,file:`topics/${i}.md`,exercisesFile:`exercises/${i}.json`}))}]};
+  const files = Object.fromEntries(course.topics.flatMap((t,i)=>[[`topics/${i}.md`,`# ${t.title}\n\nContenido`],[`exercises/${i}.json`,JSON.stringify(t.exercises)]]));
+  files['assessment.json'] = JSON.stringify(course.assessment);
+  const backup = {catalog:old.catalog,courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
+  await page.addInitScript(({backup, course}) => {
+    localStorage.setItem('python-tutor:catalog:v1',JSON.stringify(backup));
+    localStorage.setItem('python-tutor:course-progress:v1:python-fundamentos',JSON.stringify({topicId:course.topics[0].id,completed:[course.topics[0].exercises[0].id],assessmentResult:{answers:Object.fromEntries(course.assessment.questions.map(q=>[q.id,q.answerId]))}}));
+  },{backup,course});
+  await context.unrouteAll({behavior:'wait'});
+  await context.route(`${sourceBase}**`,route=>{const file=route.request().url().slice(sourceBase.length); return file==='catalog.json'?route.fulfill({json:direct}):files[file]?route.fulfill({body:files[file]}):route.fulfill({status:404});});
+  await page.goto('/');
+  await enterCourse(page);
+  await expect(page.getByText(/1 \/ 12 ejercicios/).first()).toBeVisible();
+  await page.getByRole('button',{name:'Ver evaluación final'}).click();
+  await expect(page.getByRole('heading',{name:'Tu resultado: 6 de 6'})).toBeVisible();
+});
+
+test('conserva una ronda iniciada con el catálogo anterior', async ({page, context}) => {
+  const {publication, serveCatalog} = await import('./fixtures/catalog.js');
+  const old = publication('old-revision');
+  const courses = old.catalog.courses.map(record => JSON.parse(old.files[record.file]));
+  const backup = {catalog:old.catalog,courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
+  await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), backup);
+  await serveCatalog(context,old);
+  await page.goto('/');
+  await page.getByRole('button',{name:'Práctica',exact:true}).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2'])).not.toBeNull();
+  const before = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
+  const direct = {schemaVersion:2,revision:'direct-new',learningPaths:old.catalog.learningPaths,courses:courses.map(course=>({id:course.id,title:course.title,description:course.description,topics:course.topics.map((topic,i)=>({id:topic.id,title:topic.title,summary:topic.summary,file:`topics/${course.id}-${i}.md`,exercisesFile:`exercises/${course.id}-${i}.json`}))}))};
+  const files = Object.fromEntries(courses.flatMap(course=>course.topics.flatMap((topic,i)=>[[`topics/${course.id}-${i}.md`,`# ${topic.title}`],[`exercises/${course.id}-${i}.json`,JSON.stringify(topic.exercises)]])));
+  await context.unrouteAll({behavior:'wait'});
+  await context.route(`${sourceBase}**`,route=>{const file=route.request().url().slice(sourceBase.length);return file==='catalog.json'?route.fulfill({json:direct}):files[file]?route.fulfill({body:files[file]}):route.fulfill({status:404});});
+  await page.reload();
+  await page.getByRole('button',{name:'Práctica',exact:true}).click();
+  await expect(page.getByText('El catálogo cambió.',{exact:false})).toHaveCount(0);
+  await expect.poll(async () => (await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']))).revision).toBe('direct-new');
+  const after = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
+  expect(after.id).toBe(before.id);
+  expect(after.currentId).toBe(before.currentId);
+});
+
+test('el contenido publicado sirve ejercicios al abrir el tema', async ({page, context}) => {
+  test.skip(!process.env.CONTENT_REPO, 'Set CONTENT_REPO to the built publisher checkout');
+  const {readFile} = await import('node:fs/promises');
+  const {join} = await import('node:path');
+  await context.unrouteAll({behavior:'wait'});
+  await context.route(`${sourceBase}**`, async route => {
+    try { await route.fulfill({body:await readFile(join(process.env.CONTENT_REPO,'public',route.request().url().slice(sourceBase.length)))}); }
+    catch { await route.fulfill({status:404}); }
+  });
+  await page.goto('/');
+  await enterCourse(page);
+  await page.getByRole('tab',{name:/Ejercicios/}).click();
+  await expect(page.getByText('Tu primera variable').first()).toBeVisible();
+});

@@ -4,7 +4,7 @@ import {
   preserveLearnerRecord,
   writeLearnerRecord,
 } from "./learnerRecovery.js";
-import { originalCourseId } from "./identity.js";
+import { originalCourseId, originalLocalId } from "./identity.js";
 import { createPracticeRound, practiceEntryKey } from "./practiceRound.js";
 
 // Practice owns one record, independent of course progress and conversations.
@@ -232,7 +232,14 @@ export function loadPractice(publication) {
       )
         return damaged();
     }
-    const changed = saved.revision !== publication.catalog.revision;
+    const backup = publication.migrationBackup;
+    const migrated = backup?.catalog.revision === saved.revision && saved.entries.every(entry => {
+      const oldCourse = backup.courses[originalLocalId(entry.courseId) || entry.courseId];
+      const oldExercise = oldCourse?.topics.find(topic => topic.id === entry.topicId)?.exercises.find(exercise => exercise.id === entry.id);
+      const currentExercise = publication.courses[entry.courseId]?.topics.find(topic => topic.id === entry.topicId)?.exercises.find(exercise => exercise.id === entry.id);
+      return oldExercise && currentExercise && JSON.stringify(oldExercise) === JSON.stringify(currentExercise);
+    });
+    const changed = saved.revision !== publication.catalog.revision && !migrated;
     if (changed && !complete)
       return {
         round: createPracticeRound(publication),
@@ -263,7 +270,7 @@ export function loadPractice(publication) {
       round: {
         archived,
         id: saved.id,
-        revision: saved.revision,
+        revision: migrated ? publication.catalog.revision : saved.revision,
         currentId: saved.version === 1
           ? entries.find((entry) => entry.id === saved.currentId)?.key ?? null
           : saved.currentId,

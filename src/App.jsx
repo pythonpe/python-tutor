@@ -875,7 +875,8 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                     </button>
                   ))}
                 </div>
-                {publication.directTopics ? <DirectTopic topic={topic} /> : <LearningWorkspace
+                {publication.directTopics && !topic.exercises.length ? <DirectTopic topic={topic} /> : <LearningWorkspace
+                  directTopics={publication.directTopics}
                   personalExecutionFor={(exercise) => personalExecution(course.id, exercise, personalExecutionFor)}
                   course={course}
                   key={`${course.id}:${topic.id}:${workspaceVersion}`}
@@ -1013,6 +1014,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
 }
 
 function LearningWorkspace({
+  directTopics,
   course,
   topic,
   completed,
@@ -1157,7 +1159,7 @@ function LearningWorkspace({
                   {topic.duration}
                 </span>
               </div>
-              {lesson ? <div className="lesson-content">
+              {directTopics ? <DirectTopic topic={topic} /> : lesson ? <div className="lesson-content">
                 <nav aria-label="Lecciones" className="lesson-selector">{topic.lessons.map(item => <button key={item.id} aria-current={item.id === lesson.id ? "page" : undefined} onClick={() => { if (item.id !== lesson.id) navigateLesson({ lessonId: item.id, lessonTab: "lesson" }); }}>{item.title}</button>)}</nav>
                 <LessonMarkdown lesson={lesson} session={session} />
               </div> : <div className="lesson-content">
