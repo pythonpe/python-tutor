@@ -418,15 +418,19 @@ export async function loadTopic(file, signal) {
     const relative = resolved.href.slice(catalogBaseUrl.length);
     courseFileUrl(relative);
     const walkthrough = parse(await (await download(resolved.href, signal)).text(), relative);
-    requireValue(walkthrough?.type === 'svg' && walkthrough.graphics && typeof walkthrough.graphics === 'object' && !Array.isArray(walkthrough.graphics), 'recorrido SVG inválido');
+    requireValue(['svg','sequence','collection','decision'].includes(walkthrough?.type), 'recorrido inválido');
+    if (walkthrough.type === 'svg') {
+    requireValue(walkthrough.graphics && typeof walkthrough.graphics === 'object' && !Array.isArray(walkthrough.graphics), 'recorrido SVG inválido');
     const graphics = await Promise.all(Object.entries(walkthrough.graphics).map(async ([id, path]) => {
       requireValue(typeof path === 'string' && /^walkthroughs\/graphics\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/.test(path), 'gráfico inválido');
       return [id, await (await download(courseFileUrl(path), signal)).text()];
     }));
     walkthrough.graphics = Object.fromEntries(graphics);
-    requireValue(!walkthrough.code || code !== null, 'el recorrido requiere código Python adyacente');
+    }
+    const needsCode = walkthrough.type !== 'svg' || walkthrough.code;
+    requireValue(!needsCode || code !== null, 'el recorrido requiere código Python adyacente');
     validateWalkthrough(walkthrough, code || '');
-    return {code: walkthrough.code ? code : null, walkthrough};
+    return {code: needsCode ? code : null, walkthrough};
   }));
   return {markdown: source, walkthroughs};
 }

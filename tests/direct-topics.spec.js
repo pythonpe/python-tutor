@@ -186,3 +186,11 @@ test('un archivo de ejercicios inaccesible no impide abrir otro tema', async ({p
   await page.getByRole('tab',{name:/Ejercicios/}).click();
   await expect(page.getByText('¿Sí?')).toBeVisible();
 });
+
+test('reproduce recorridos de secuencia y colección en temas directos', async ({page, context}) => {
+ const catalog={schemaVersion:2,revision:'legacy-walkthroughs',learningPaths:[{id:'ruta',title:'Ruta',description:'Ruta',courseIds:['curso']}],courses:[{id:'curso',title:'Curso',description:'Curso',topics:[{id:'uno',title:'Uno',summary:'Uno',file:'topics/uno.md'},{id:'dos',title:'Dos',summary:'Dos',file:'topics/dos.md'}]}]};
+ const sequence={type:'sequence',elements:[{id:'a',label:'Inicio'},{id:'b',label:'Final'}],steps:[{line:1,element:'a',explanation:'Inicio'},{line:1,element:'b',explanation:'Final',output:'Listo'}]};
+ const collection={type:'collection',groups:[{id:'lista',label:'Lista',elements:[{id:'rojo',key:'0',value:'rojo'}]}],steps:[{line:1,element:'rojo',explanation:'Lee rojo',output:'rojo'}]};
+ await context.unrouteAll({behavior:'wait'});await context.route(`${sourceBase}**`,route=>{const f=route.request().url().slice(sourceBase.length);if(f==='catalog.json')return route.fulfill({json:catalog});if(f==='topics/uno.md')return route.fulfill({body:'# Uno\n\n```python\nprint(1)\n```\n\n[Recorrido](../walkthroughs/uno.json)'});if(f==='topics/dos.md')return route.fulfill({body:'# Dos\n\n```python\nprint("rojo")\n```\n\n[Recorrido](../walkthroughs/dos.json)'});if(f==='walkthroughs/uno.json')return route.fulfill({json:sequence});if(f==='walkthroughs/dos.json')return route.fulfill({json:collection});return route.fulfill({status:404});});
+ await page.goto('/');await enterCourse(page,{path:'Ruta',course:'Curso'});await expect(page.getByRole('region',{name:'Recorrido interactivo'})).toBeVisible();await page.getByRole('region',{name:'Recorrido interactivo'}).getByRole('button',{name:'Siguiente'}).click();await expect(page.getByLabel('Salida del recorrido')).toHaveText('Listo');await page.getByRole('button',{name:/Dos/}).click();await expect(page.getByLabel('Salida del recorrido')).toHaveText('rojo');
+});

@@ -2,6 +2,7 @@ import React from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import SvgWalkthrough from './SvgWalkthrough.jsx';
+import DecisionWalkthrough from './DecisionWalkthrough.jsx';
 import { lessonOccurrences } from './lesson-walkthroughs.js';
 
 const labels = {NOTE:'Nota', TIP:'Consejo', IMPORTANT:'Importante', WARNING:'Advertencia', CAUTION:'Precaución'};
@@ -27,7 +28,7 @@ export default function LessonMarkdown({lesson, session}) {
           const index = occurrences.findIndex(item => item.start === child.position?.start.offset);
           if (index >= 0 && walkthroughs[index]) {
             const item = walkthroughs[index];
-            if (item.walkthrough.code && occurrences[index].codeStart !== null) { node.children.splice(i - 1, 1); i--; }
+            if ((item.walkthrough.type !== 'svg' || item.walkthrough.code) && occurrences[index].codeStart !== null) { node.children.splice(i - 1, 1); i--; }
             node.children[i] = { type:'text', value:'', data:{hName:'lesson-walkthrough', hProperties:{index}} };
           } else visit(child);
         }
@@ -40,6 +41,7 @@ export default function LessonMarkdown({lesson, session}) {
     const item = walkthroughs[Number(index)];
     const key = `${lesson.id}:${index}`;
     session.lessonWalkthroughs[key] ||= {};
-    return <SvgWalkthrough key={key} walkthrough={item.walkthrough} example={item.code || ''} session={session.lessonWalkthroughs[key]}/>;
+    const Player = item.walkthrough.type === 'svg' ? SvgWalkthrough : DecisionWalkthrough;
+    return <Player key={key} walkthrough={item.walkthrough} example={item.code || ''} session={session.lessonWalkthroughs[key]}/>;
   }}}>{lesson.markdown}</Markdown>;
 }

@@ -173,3 +173,11 @@ Una lección puede vincular un recorrido SVG con un enlace relativo al JSON, com
 ## Recorridos en temas directos
 
 En el índice versión 2, cada Markdown puede enlazar un JSON SVG en un párrafo completo. Si `code: true`, el enlace sigue un bloque Python y cada aparición se valida contra ese bloque. Las rutas del enlace son relativas al Markdown y deben permanecer dentro de la fuente; las rutas de gráficos usan `walkthroughs/graphics/<slug>.svg` desde la raíz. La app descarga y valida JSON y SVG al abrir el tema; cada aparición conserva su propio estado. Un recurso inválido o inaccesible produce un error reintentable en ese tema. El editor y la verificación del publicador leen los mismos archivos, que se copian separados a `public`.
+
+## Migración y publicación del índice directo
+
+El índice `schemaVersion: 2` describe rutas, cursos y temas con metadatos y referencias. Cada tema tiene un Markdown directo y un archivo JSON de ejercicios; la evaluación tiene su propio JSON. Los enlaces a recorridos en Markdown admiten SVG, secuencia, colección y decisión. Los recorridos no SVG requieren un bloque Python adyacente; el editor y la app conservan sus controles. Los IDs de cursos, temas y ejercicios permanecen iguales a los del catálogo anterior; las lecciones de un tema se leen dentro de su único Markdown.
+
+Para verificar el cambio completo, ejecuta `npm ci`, `npm run build` y `npm run check` en el publicador y ejecuta `PYTHON_TUTOR_CONTENT=/ruta/al/publicador npx playwright test tests/migrated-catalog.spec.js` en la app. La prueba sirve los archivos de autoría validados y comprueba navegación, ejercicios, recorridos y datos históricos.
+
+Antes de activar el índice migrado, despliega y comprueba la app compatible. Publica primero todos los Markdown, ejercicios, evaluaciones, recorridos, SVG e iconos; verifica que cada referencia sea accesible en la URL canónica sin redirecciones. Publica `catalog.json` al final. Conserva los recursos anteriores para revertir el índice si fuese necesario. Esta secuencia describe un despliegue futuro; la migración local no verifica disponibilidad en producción.
