@@ -875,7 +875,17 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                     </button>
                   ))}
                 </div>
-                {publication.directTopics ? <DirectTopic topic={topic} /> : <LearningWorkspace
+                {publication.directTopics ? <DirectTopic
+                  key={`${course.id}:${topic.id}:${workspaceVersion}`}
+                  course={course} topic={topic} access={access} conversation={conversation}
+                  tutorOpen={tutorOpen} setTutorOpen={setTutorOpen}
+                  onConfigure={() => setSettingsOpen(true)}
+                  session={(() => {
+                    const key = JSON.stringify([course.id, topic.id, workspaceVersion]);
+                    if (!topicSessions.current.has(key)) topicSessions.current.set(key, {});
+                    return topicSessions.current.get(key);
+                  })()}
+                /> : <LearningWorkspace
                   personalExecutionFor={(exercise) => personalExecution(course.id, exercise, personalExecutionFor)}
                   course={course}
                   key={`${course.id}:${topic.id}:${workspaceVersion}`}
@@ -1338,7 +1348,7 @@ function FinalAssessment({ course, result, onResult, onBack }) {
   );
 }
 
-function DirectTopic({ topic }) {
+function DirectTopic({ course, topic, access, conversation, tutorOpen, setTutorOpen, onConfigure, session }) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({});
   useEffect(() => {
@@ -1353,5 +1363,14 @@ function DirectTopic({ topic }) {
     {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => setAttempt(value => value + 1)}>Reintentar</button></div>
       : state.markdown ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, markdown:state.markdown}} session={{}} /></div>
       : <p role="status">Cargando tema…</p>}
+    {state.markdown && <>
+      <button className="tutor-launcher" onClick={() => setTutorOpen(true)} aria-expanded={tutorOpen} aria-controls="tutor-panel">Tutor IA</button>
+      <TopicTutor open={tutorOpen} onClose={() => setTutorOpen(false)}>
+        <TutorPanel onClose={() => setTutorOpen(false)} onConfigure={onConfigure} access={access}
+          conversation={conversation} courseId={course.id} topicId={topic.id} topicTitle={topic.title}
+          closeLabel="Cerrar Tutor" draftSession={session}
+          capture={() => captureContext({ course, topic: { ...topic, markdown: state.markdown } })} />
+      </TopicTutor>
+    </>}
   </section>;
 }

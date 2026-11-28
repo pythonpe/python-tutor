@@ -7,6 +7,14 @@ import React, {
 import { TutorMarkdown } from "./TutorMarkdown.jsx";
 import { checkAccess, modelIncompatibility } from "./openRouterAccess.js";
 
+function CaptureDetails({ text, onCopy }) {
+  const [open, setOpen] = useState(false);
+  return <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Ver captura</summary>
+    {open && <TutorMarkdown text={text} onCopy={onCopy} />}
+  </details>;
+}
+
 export function TutorPanel({
   onConfigure,
   onClose,
@@ -158,6 +166,9 @@ export function TutorPanel({
                 <p>
                   <strong>{exchange.capture.exercise?.title || exchange.capture.lesson?.title || exchange.capture.topic.title}</strong>
                 </p>
+                {(exchange.capture.lesson?.markdown !== undefined || exchange.capture.topic.markdown !== undefined) && (
+                  <CaptureDetails text={exchange.capture.lesson?.markdown ?? exchange.capture.topic.markdown} onCopy={copyCode} />
+                )}
                 <p className="tutor-question">{exchange.message}</p>
                 {exchange.attempts.map((attempt) => (
                   <div key={attempt.id}>
