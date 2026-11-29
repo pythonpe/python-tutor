@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { test, expect, enterCourse, sourceBase } from './fixtures/catalog.js';
 
 test('abre cada tema directamente, vuelve a descargarlo y permite reintentar', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const requests = [];
+  const example = '# Saludo\nif 7:\n    print("Hola")\n';
   let version = 'Primera versión';
   let fails = false;
   const catalog = { schemaVersion: 2, revision: 'test', learningPaths: [{ id:'ruta', title:'Ruta', description:'Ruta de prueba', courseIds:['curso'] }], courses: [{ id:'curso', title:'Curso', description:'Curso de prueba', topics:[{ id:'uno', title:'Uno', summary:'Primer tema', file:'topics/uno.md' }, { id:'dos', title:'Dos', summary:'Segundo tema', file:'topics/dos.md' }] }] };
@@ -11,7 +13,7 @@ test('abre cada tema directamente, vuelve a descargarlo y permite reintentar', a
     const file = route.request().url().slice(sourceBase.length);
     requests.push(file);
     if (file === 'catalog.json') return route.fulfill({json:catalog});
-    if (file === 'topics/uno.md') return route.fulfill({status:fails ? 503 : 200, body:`# Uno\n\n${version}\n\n> [!TIP]\n> Consejo útil.\n\n\`\`\`python\nprint(1)\n\`\`\``});
+    if (file === 'topics/uno.md') return route.fulfill({status:fails ? 503 : 200, body:`# Uno\n\n${version}\n\n> [!TIP]\n> Consejo útil.\n\nUsa \`print\`.\n\n\`\`\`python\n${example}\`\`\`\n\n\`\`\`text\nHola\n\`\`\``});
     if (file === 'topics/dos.md') return route.fulfill({body:'# Dos\n\nSegundo contenido'});
     return route.fulfill({status:404});
   });
@@ -21,7 +23,15 @@ test('abre cada tema directamente, vuelve a descargarlo y permite reintentar', a
   await enterCourse(page,{path:'Ruta',course:'Curso'});
   await expect(page.getByText('Primera versión')).toBeVisible();
   await expect(page.getByText('Consejo Consejo útil.',{exact:true})).toBeVisible();
-  await expect(page.locator('pre')).toContainText('print(1)');
+  const python = page.getByLabel('Ejemplo de Python', {exact:true});
+  await expect(python.locator('.hljs-keyword')).toHaveText('if');
+  await expect(python.locator('code')).toHaveClass('language-python');
+  expect(await python.textContent()).toBe(example);
+  await expect(page.locator('pre[aria-label="text"] code')).toHaveText('Hola');
+  await expect(page.locator('p > code')).toHaveText('print');
+  await page.locator('.lesson-code').filter({has:python}).getByRole('button',{name:'Copiar'}).click();
+  await expect(page.getByText('Código copiado')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(example);
   await expect(page.getByRole('navigation',{name:'Lecciones'})).toHaveCount(0);
   version = 'Versión actualizada';
   await page.getByRole('button',{name:/Dos/}).click();

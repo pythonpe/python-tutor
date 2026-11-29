@@ -1,5 +1,6 @@
 import { loadTopic } from "./catalog.js";
 import LessonMarkdown from './LessonMarkdown.jsx';
+import { LessonCode } from './LessonCode.jsx';
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import SvgWalkthrough from "./SvgWalkthrough.jsx";
@@ -1179,7 +1180,7 @@ function LearningWorkspace({
                   <p key={paragraph}>{paragraph}</p>
                 ))}
                 {!(topic.walkthrough?.type === "svg" && topic.walkthrough.code) && (
-                  <pre className="example"><code>{topic.example}</code></pre>
+                  <LessonCode key={topic.id} code={topic.example} language="python" />
                 )}
                 {topic.walkthrough?.type === "svg"
                   ? <SvgWalkthrough walkthrough={topic.walkthrough} example={topic.example} session={session} />

@@ -6,6 +6,7 @@ export function Icon({ name, ...props }) {
     grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     code: "m8 7-5 5 5 5 m8-10 5 5-5 5 m-3-14-2 18",
     arrow: "M5 12h14 m-6-6 6 6-6 6",
+    copy: "M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2 M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",
     check: "m5 12 4 4L19 6",
     play: "m8 5 11 7-11 7z",
     bulb: "M9 18h6 m-6 3h6 M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2",
