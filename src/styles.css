@@ -624,6 +624,94 @@ button svg {
   color: #475569;
   overflow: auto;
 }
+.lesson-code {
+  margin: 20px 0;
+  min-width: 0;
+  border: 1px solid #dbe3ed;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.lesson-code-toolbar,
+.lesson-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.lesson-code-toolbar {
+  justify-content: space-between;
+  padding: 4px 8px 4px 14px;
+  border-bottom: 1px solid #dbe3ed;
+  border-radius: 11px 11px 0 0;
+  background: #eef3f8;
+  color: #475569;
+  font-size: 12px;
+}
+.lesson-code-language,
+.lesson-code-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+.lesson-code-language svg,
+.lesson-code-toolbar button svg {
+  width: 15px;
+  height: 15px;
+}
+.lesson-code-actions {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.lesson-code-actions [role="status"]:empty {
+  position: absolute;
+}
+.lesson-code-toolbar button {
+  min-height: 36px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #334155;
+}
+.lesson-code-toolbar button:hover {
+  background: #dfe8f1;
+}
+.lesson-code pre {
+  margin: 0;
+  padding: 14px 16px 16px;
+  border-radius: 0 0 11px 11px;
+  overflow-x: auto;
+  color: #24334a;
+  font: 13px/1.75 "JetBrains Mono", monospace;
+  font-variant-ligatures: none;
+  tab-size: 4;
+}
+.lesson-code code {
+  font: inherit;
+}
+.lesson-code pre:focus-visible {
+  outline: 3px solid #fda4af;
+  outline-offset: 2px;
+}
+.lesson-code :is(.hljs-keyword, .hljs-literal) {
+  color: #6d28a8;
+}
+.lesson-code :is(.hljs-built_in, .hljs-title) {
+  color: #1e5199;
+}
+.lesson-code .hljs-string {
+  color: #126451;
+}
+.lesson-code .hljs-number {
+  color: #9a4512;
+}
+.lesson-code .hljs-comment {
+  color: #52637a;
+}
+.lesson-code .hljs-subst {
+  color: #24334a;
+}
 .takeaway {
   display: flex;
   gap: 10px;

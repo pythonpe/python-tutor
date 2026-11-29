@@ -1,5 +1,32 @@
 import { test, expect, enterCourse, publication, serveCatalog, updateCourse } from "./fixtures/catalog.js";
 
+test("the lesson highlights Python and copies the original example on mobile", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const example = `# Saludo\nif 7:\n    print("<strong>${"Hola ".repeat(20)}</strong>")\n`;
+  const catalog = publication("lesson-code");
+  updateCourse(catalog, "python-fundamentos", (course) => {
+    course.topics[0].example = example;
+  });
+  await serveCatalog(context, catalog);
+  await page.goto("/");
+  await enterCourse(page);
+
+  const lesson = page.getByRole("tabpanel", { name: "Lección" });
+  const block = lesson.getByLabel("Ejemplo de Python");
+  await expect(block.locator(".hljs-keyword")).toHaveText("if");
+  await expect(block.locator(".hljs-number")).toHaveText("7");
+  await expect(block.locator(".hljs-comment")).toHaveText("# Saludo");
+  await expect(block.locator("strong")).toHaveCount(0);
+  expect(await block.textContent()).toBe(example);
+  expect(await block.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await lesson.getByRole("button", { name: "Copiar", exact: true }).click();
+  await expect(lesson.getByRole("status")).toHaveText("Código copiado");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(example);
+});
+
 test("the lesson and exercises occupy accessible tabs", async ({ page }) => {
   await page.goto("/");
   await enterCourse(page);
