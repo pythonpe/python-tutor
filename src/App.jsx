@@ -94,7 +94,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
       ...sessionRef.current,
       conversations: conversation.getSnapshot().exchanges,
       recoveredConversations: conversation.getSnapshot().recoveredExchanges,
-      drafts: [...document.querySelectorAll("textarea")].map((element) => ({
+      drafts: [...document.querySelectorAll("textarea:not([data-program-input])")].map((element) => ({
         label: element.getAttribute("aria-label") || element.closest("label")?.textContent || "Borrador",
         value: element.value,
       })),

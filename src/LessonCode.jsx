@@ -1,26 +1,13 @@
 import React, { useMemo, useState } from "react";
-import python from "highlight.js/lib/languages/python";
-import { createLowlight } from "lowlight";
 import { Icon } from "./Icon.jsx";
-
-const lowlight = createLowlight({ python });
-
-function renderTokens(tokens) {
-  return tokens.map((token, index) =>
-    token.type === "text" ? token.value : (
-      <span key={index} className={token.properties.className.join(" ")}>
-        {renderTokens(token.children)}
-      </span>
-    ),
-  );
-}
+import { highlightPython, PythonTokens } from "./PythonTokens.jsx";
 
 export function LessonCode({ code, language, className }) {
   const [status, setStatus] = useState("");
   const isPython = ["python", "py", "python3"].includes(language?.toLowerCase());
   const label = isPython ? "Python" : language || "Código";
   const content = useMemo(
-    () => isPython ? renderTokens(lowlight.highlight("python", code).children) : code,
+    () => isPython ? <PythonTokens tokens={highlightPython(code)} /> : code,
     [code, isPython],
   );
 

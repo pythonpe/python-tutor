@@ -1,5 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./Icon.jsx";
+import { PythonEditor } from "./PythonEditor.jsx";
 import { usePython } from "./usePython.js";
 import { usePersonalPython } from "./usePersonalPython.js";
 
@@ -29,11 +30,14 @@ export function ExerciseWorkspace({
     selectionFeedback: null,
   });
   const [internalState, setInternalState] = useState(initialState);
+  const [programInput, setProgramInput] = useState("");
+  const inputHintId = useId();
   const activeExercise = useRef(exercise);
   const execution = useRef(null);
   let current = state ?? internalState;
   if (activeExercise.current !== exercise) {
     activeExercise.current = exercise;
+    setProgramInput("");
     execution.current = null;
     if (state === undefined) {
       current = initialState();
@@ -209,7 +213,7 @@ export function ExerciseWorkspace({
                     setFeedback("");
                     setResult(null);
                     execution.current = { exerciseId: exercise.id, code };
-                    python.run(code, exercise.check);
+                    python.run(code, exercise.check, programInput);
                   }}
                 >
                   <Icon name="play" />
@@ -217,32 +221,12 @@ export function ExerciseWorkspace({
                 </button>
               </div>
             </div>
-            <div className="code-area">
-              <div className="line-numbers" aria-hidden="true">
-                {code.split("\n").map((_, index) => (
-                  <div key={index}>{index + 1}</div>
-                ))}
-              </div>
-              <textarea
-                aria-label="Código Python"
-                spellCheck="false"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Tab") {
-                    event.preventDefault();
-                    const input = event.target;
-                    const start = input.selectionStart;
-                    const end = input.selectionEnd;
-                    setCode(code.slice(0, start) + "    " + code.slice(end));
-                    requestAnimationFrame(() => {
-                      input.selectionStart = input.selectionEnd = start + 4;
-                    });
-                  }
-                }}
-                disabled={lockWhenApproved && approved || python.status === "running"}
-              />
-            </div>
+            <PythonEditor
+              key={exercise.id}
+              value={code}
+              onChange={setCode}
+              disabled={lockWhenApproved && approved || python.status === "running"}
+            />
             <div className="editor-footer">
               <span
                 className={
@@ -253,7 +237,7 @@ export function ExerciseWorkspace({
                 {python.status === "loading"
                   ? "Preparando Python…"
                   : python.status === "running"
-                    ? "Ejecutando tu código…"
+                    ? python.inputRequest ? "Esperando tu respuesta…" : "Ejecutando tu código…"
                     : python.status === "error"
                       ? personalExecution ? "Ejecutor separado no disponible" : "Python necesita reiniciarse"
                       : "Python listo"}
@@ -266,6 +250,21 @@ export function ExerciseWorkspace({
               <h3>Consola</h3>
               <span className="muted">Resultado de tu código</span>
             </div>
+            {python.interactiveInput === false && (
+              <details className="console-input" key={exercise.id}>
+                <summary>Entrada del programa (input())</summary>
+                <p id={inputHintId}>Escribe una respuesta por línea antes de ejecutar.</p>
+                <textarea
+                  aria-label="Entrada del programa"
+                  aria-describedby={inputHintId}
+                  data-program-input
+                  value={programInput}
+                  onChange={(event) => setProgramInput(event.target.value)}
+                  disabled={lockWhenApproved && approved || python.status === "running"}
+                  rows={3}
+                />
+              </details>
+            )}
             <div className="console-body">
               <div className="console-label">SALIDA</div>
               <pre
@@ -319,9 +318,59 @@ export function ExerciseWorkspace({
     selectionResult,
     feedback: selectionFeedback,
   };
-  return children
-    ? children({ content, context, isRunning: python.status === "running" })
-    : content;
+  return (
+    <>
+      {children ? children({ content, context, isRunning: python.status === "running" }) : content}
+      {python.inputRequest && (
+        <PythonInputDialog
+          key={python.inputRequest.id}
+          request={python.inputRequest}
+          onAnswer={python.answerInput}
+          onStop={python.stop}
+        />
+      )}
+    </>
+  );
+}
+
+function PythonInputDialog({ request, onAnswer, onStop }) {
+  const dialog = useRef(null);
+  const answer = useRef(null);
+  const titleId = useId();
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    answer.current.focus();
+    return () => node.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="program-input-dialog"
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onStop();
+      }}
+    >
+      <h2 id={titleId}>Entrada del programa</h2>
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        onAnswer(answer.current.value);
+      }}>
+        {!request.prompt && request.output && <pre>{request.output}</pre>}
+        <label>
+          <span>{request.prompt || "Respuesta"}</span>
+          <input ref={answer} type="text" autoComplete="off" />
+        </label>
+        <footer>
+          <button className="secondary" type="button" onClick={onStop}>Detener ejecución</button>
+          <button className="primary" type="submit">Continuar</button>
+        </footer>
+      </form>
+    </dialog>
+  );
 }
 
 function ChoicePractice({
