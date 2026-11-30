@@ -1,6 +1,6 @@
 import { model, frame, setup } from "./fixtures/tutor.js";
 import { streamingOpenRouter } from "./fixtures/openrouter.js";
-import { test, expect, enterCourse } from "./fixtures/catalog.js";
+import { test, expect, enterCourse, fillPython } from "./fixtures/catalog.js";
 
 test.use({ actionTimeout: 8000, ignoreHTTPSErrors: true });
 async function edit(page) {
@@ -19,9 +19,7 @@ test("sends a Spanish tutor policy and allowed context through real LangChain; c
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const requests = await setup(page);
   await edit(page);
-  await page
-    .getByLabel("Código Python")
-    .fill('# mi borrador\nprint("borrador")');
+  await fillPython(page.getByLabel("Código Python"), '# mi borrador\nprint("borrador")');
   await tutor(page);
   await page.getByLabel("Mensaje al tutor").fill("No entiendo");
   await page.getByLabel("Mensaje al tutor").press("Shift+Enter");
@@ -54,9 +52,7 @@ test("sends a Spanish tutor policy and allowed context through real LangChain; c
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "print(nombre)\n",
   );
-  await expect(page.getByLabel("Código Python")).toHaveValue(
-    '# mi borrador\nprint("borrador")',
-  );
+  await expect(page.getByLabel("Código Python")).toHaveText('# mi borrador\nprint("borrador")', { useInnerText: true });
   await expect(page.getByLabel("Salida del programa")).toContainText(
     "Tu salida aparecerá",
   );
@@ -70,12 +66,12 @@ test("records the code behind an earlier result and refreshes the next context w
     page.getByRole("button", { name: "Ejecutar", exact: true }),
   ).toBeEnabled();
   await edit(page);
-  await page.getByLabel("Código Python").fill('print("anterior")');
+  await fillPython(page.getByLabel("Código Python"), 'print("anterior")');
   await edit(page);
   await page.getByRole("button", { name: "Ejecutar", exact: true }).click();
   await expect(page.getByLabel("Salida del programa")).toHaveText("anterior");
   await edit(page);
-  await page.getByLabel("Código Python").fill('print("nuevo")');
+  await fillPython(page.getByLabel("Código Python"), 'print("nuevo")');
   await tutor(page);
   await page.getByLabel("Mensaje al tutor").fill("Explica mi resultado");
   await page.getByRole("button", { name: "Enviar", exact: true }).click();
@@ -123,7 +119,7 @@ test("streams one immutable capture, keeps its exercise identity, and stops the 
   const fixture = await streamingOpenRouter(page);
   try {
     await edit(page);
-    await page.getByLabel("Código Python").fill("# original");
+    await fillPython(page.getByLabel("Código Python"), "# original");
     await tutor(page);
     await page.getByLabel("Mensaje al tutor").fill("Ayúdame");
     await page.getByRole("button", { name: "Enviar", exact: true }).click();
@@ -139,7 +135,7 @@ test("streams one immutable capture, keeps its exercise identity, and stops the 
     await page.getByLabel("Mensaje al tutor").fill("No enviar todavía");
     await page.getByLabel("Mensaje al tutor").press("Enter");
     await edit(page);
-    await page.getByLabel("Código Python").fill('print("posterior")');
+    await fillPython(page.getByLabel("Código Python"), 'print("posterior")');
     await expect(
       page.getByRole("button", { name: "Ejecutar", exact: true }),
     ).toBeEnabled();
@@ -212,14 +208,18 @@ for (const [name, metadata, expected] of [
     expect(requests[0].max_tokens).toBe(expected);
     const oversized = "# " + "x".repeat(17000);
     await edit(page);
-    await page.getByLabel("Código Python").fill(oversized);
+    await fillPython(page.getByLabel("Código Python"), oversized);
     await tutor(page);
     await page.getByLabel("Mensaje al tutor").fill("Explica");
     await page.getByRole("button", { name: "Enviar", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText(
       "Reduce el mensaje o el borrador",
     );
-    await expect(page.getByLabel("Código Python")).toHaveValue(oversized);
+    // The editor virtualizes long lines. Copying reads the entire document.
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByLabel("Código Python").press("ControlOrMeta+a");
+    await page.getByLabel("Código Python").press("ControlOrMeta+c");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(oversized);
     await expect(page.getByLabel("Mensaje al tutor")).toHaveValue("Explica");
     expect(requests).toHaveLength(1);
   });
@@ -229,7 +229,7 @@ test("explains when fixed topic content cannot fit the small window", async ({
 }) => {
   const requests = await setup(page, { ...model, context_length: 3000 });
   await edit(page);
-  await page.getByLabel("Código Python").fill("");
+  await fillPython(page.getByLabel("Código Python"), "");
   await tutor(page);
   await page.getByLabel("Mensaje al tutor").fill("Ayuda");
   await page.getByRole("button", { name: "Enviar", exact: true }).click();
@@ -321,7 +321,7 @@ test("applies the smaller input budget of a modest window", async ({
     page.getByText("Respuesta completa", { exact: true }),
   ).toBeVisible();
   await edit(page);
-  await page.getByLabel("Código Python").fill("#" + "a".repeat(6500));
+  await fillPython(page.getByLabel("Código Python"), "#" + "a".repeat(6500));
   await tutor(page);
   await page.getByLabel("Mensaje al tutor").fill("Otra pregunta");
   await page.getByRole("button", { name: "Enviar", exact: true }).click();
@@ -339,14 +339,12 @@ test("counts the immutable code behind a previous result as fixed content", asyn
     page.getByRole("button", { name: "Ejecutar", exact: true }),
   ).toBeEnabled();
   await edit(page);
-  await page
-    .getByLabel("Código Python")
-    .fill("#" + "a".repeat(17000) + '\nprint("resultado")');
+  await fillPython(page.getByLabel("Código Python"), "#" + "a".repeat(17000) + '\nprint("resultado")');
   await edit(page);
   await page.getByRole("button", { name: "Ejecutar", exact: true }).click();
   await expect(page.getByLabel("Salida del programa")).toHaveText("resultado");
   await edit(page);
-  await page.getByLabel("Código Python").fill("");
+  await fillPython(page.getByLabel("Código Python"), "");
   await tutor(page);
   await page.getByLabel("Mensaje al tutor").fill("Explica");
   await page.getByRole("button", { name: "Enviar", exact: true }).click();

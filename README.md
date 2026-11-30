@@ -37,6 +37,12 @@ Instala Google Chrome, o cambia `channel` en `playwright.config.js` y usa `npx p
 
 Un error o un resultado incorrecto no borra los ejercicios ya completados. Los borradores de código y las pistas se reinician al cambiar de ejercicio. La ejecución tiene un límite de 10 segundos; reiniciar Python termina el Worker y crea un intérprete nuevo.
 
+## Editor de Python
+
+Los ejercicios usan CodeMirror 6 para el resaltado, la indentación y el historial de edición. Las sugerencias aparecen al escribir o con Ctrl+Espacio. Usa las flechas para seleccionarlas y Enter para aceptar. Tab indenta y Escape seguido de Tab permite salir del editor.
+
+Jedi analiza tipos e imports disponibles en un Worker de Pyodide independiente del que ejecuta el código. La preparación de los assets descarga Jedi y parso de la distribución de Pyodide, verifica sus SHA-256 y los sirve desde el propio sitio. El navegador carga el motor de análisis cuando se solicitan sugerencias.
+
 ## Progreso en este navegador
 
 Cada curso conserva sus aprobaciones de ejercicios, última posición y resultado enviado de evaluación final. El avance usa solo los ejercicios vigentes; conserva identidades retiradas para recuperar sus aprobaciones si reaparecen. Un curso compartido por varias rutas tiene el mismo progreso, posición y Conversaciones de tema en todas ellas. Esta es la primera versión oficial: no importa progreso, evaluaciones ni conversaciones del formato anterior.

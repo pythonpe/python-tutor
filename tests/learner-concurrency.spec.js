@@ -36,13 +36,13 @@ test("practice detects a round changed by another tab", async ({ page, context }
   await expect(page.getByText("Ronda guardada", { exact: false })).toBeVisible();
   await other.getByRole("button", { name: "Aplicar cambios revisados" }).click();
   await other.getByRole("button", { name: "Revisar cambios de esta sesión" }).click();
-  await expect(other.getByLabel("Código Python")).toHaveValue("# cambio revisado");
+  await expect(other.getByLabel("Código Python")).toHaveText("# cambio revisado", { useInnerText: true });
   await other.getByRole("button", { name: "Aplicar cambios revisados" }).click();
   await expect(other.getByText("Ronda guardada", { exact: false })).toBeVisible();
   await expect(other.getByRole("button", { name: "Revisar cambios de esta sesión" })).toHaveCount(0);
   await other.reload();
   await other.getByRole("button", { name: "Práctica", exact: true }).click();
-  await expect(other.getByLabel("Código Python")).toHaveValue("# cambio revisado");
+  await expect(other.getByLabel("Código Python")).toHaveText("# cambio revisado", { useInnerText: true });
 });
 
 test("a stale tab cannot overwrite a newer tutor conversation", async ({ page, context }) => {
@@ -260,7 +260,7 @@ test("failed legacy reconciliation preserves both versions and the session", asy
   });
   await page.getByRole("button", { name: "Conservar ambas versiones", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "No se pudieron conservar ambas versiones" })).toBeVisible();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# no perder");
+  await expect(page.getByLabel("Código Python")).toHaveText("# no perder", { useInnerText: true });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Descargar ambas versiones" }).click(),

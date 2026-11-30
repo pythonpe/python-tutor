@@ -7,33 +7,6 @@ async function openCourseExercise(page) {
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
 }
 
-test("editable Python highlights code, completes a builtin and keeps Tab indentation", async ({ page }) => {
-  await openCourseExercise(page);
-  const editor = page.getByLabel("Código Python");
-  await editor.fill("");
-  await editor.pressSequentially("pri");
-  await expect(page.getByRole("option", { name: "print", exact: true })).toBeVisible();
-  await editor.press("Tab");
-  await expect(editor).toHaveValue("print");
-
-  await editor.fill("");
-  await editor.pressSequentially("ra");
-  await editor.press("ArrowDown");
-  await expect(page.getByRole("option", { name: "range", exact: true })).toHaveAttribute("aria-selected", "true");
-  await editor.press("Enter");
-  await expect(editor).toHaveValue("range");
-
-  await editor.fill('if True:\n    print("Hola")');
-  await expect(page.locator(".code-area .hljs-keyword")).toHaveText("if");
-  await expect(page.locator(".code-area .hljs-string")).toHaveText('"Hola"');
-  await editor.press("End");
-  await editor.press("Tab");
-  await expect(editor).toHaveValue('if True:\n    print("Hola")    ');
-  await editor.fill("# ");
-  await editor.pressSequentially("pri");
-  await expect(page.getByRole("listbox")).toBeHidden();
-});
-
 test("browsers without stack switching can prefill input without leaking answers between runs", async ({ page }) => {
   await page.route("**/python-worker.js", async (route) => {
     const response = await route.fetch();

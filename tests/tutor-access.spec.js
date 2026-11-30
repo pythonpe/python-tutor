@@ -20,7 +20,7 @@ test("Tutor panel and configuration preserve practice and keyboard focus", async
   await expect(page.getByRole("button", { name: "Configurar tutor", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Tutor IA" })).toBeFocused();
-  await expect(page.getByLabel("Código Python")).toHaveValue('print("mi borrador")');
+  await expect(page.getByLabel("Código Python")).toHaveText('print("mi borrador")', { useInnerText: true });
   await expect(page.getByLabel("Salida del programa")).toHaveText("mi borrador");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Tutor IA" }).click();
@@ -131,7 +131,7 @@ test("validates without generation, explicitly selects and persists a checked mo
   await expect(dialog).toHaveCount(0);
   await expect(page.getByLabel("Mensaje al tutor")).toBeFocused();
   await expect(page.getByText(/Acceso listo/)).toBeVisible();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# conservado");
+  await expect(page.getByLabel("Código Python")).toHaveText("# conservado", { useInnerText: true });
   await page.reload();
   await enterCourse(page);
   await page.getByRole("button", { name: "Tutor IA", exact: true }).click();

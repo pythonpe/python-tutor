@@ -694,22 +694,22 @@ button svg {
   outline: 3px solid #fda4af;
   outline-offset: 2px;
 }
-:is(.lesson-code, .code-highlight) :is(.hljs-keyword, .hljs-literal) {
+.lesson-code :is(.hljs-keyword, .hljs-literal) {
   color: #6d28a8;
 }
-:is(.lesson-code, .code-highlight) :is(.hljs-built_in, .hljs-title) {
+.lesson-code :is(.hljs-built_in, .hljs-title) {
   color: #1e5199;
 }
-:is(.lesson-code, .code-highlight) .hljs-string {
+.lesson-code .hljs-string {
   color: #126451;
 }
-:is(.lesson-code, .code-highlight) .hljs-number {
+.lesson-code .hljs-number {
   color: #9a4512;
 }
-:is(.lesson-code, .code-highlight) .hljs-comment {
+.lesson-code .hljs-comment {
   color: #52637a;
 }
-:is(.lesson-code, .code-highlight) .hljs-subst {
+.lesson-code .hljs-subst {
   color: #24334a;
 }
 .takeaway {
@@ -974,112 +974,35 @@ button svg {
   padding: 1px 7px;
 }
 .code-area {
-  display: flex;
-  min-height: 310px;
-  padding: 22px 0;
+  min-width: 0;
   background: #fff;
 }
-.line-numbers {
-  --gutter-start: 15px;
-  --gutter-end: 13px;
-  position: relative;
-  flex: 0 0 auto;
-  width: calc(var(--line-digits) * 1ch + var(--gutter-start) + var(--gutter-end) + 1px);
-  overflow: hidden;
-  color: #cbd5e1;
-  text-align: right;
-  font:
-    12px/24px "JetBrains Mono",
-    monospace;
-  user-select: none;
-  border-right: 1px solid #f1f5f9;
-}
-.line-numbers > div {
-  position: absolute;
-  inset-inline-end: var(--gutter-end);
-  transform: translateY(var(--code-scroll-y, 0px));
-}
-.code-input {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
-.code-area :is(textarea, .code-highlight) {
-  border: 0;
-  background: transparent;
-  resize: vertical;
-  min-height: 266px;
-  min-width: 0;
-  width: 100%;
-  padding: 0 16px;
-  color: #334155;
-  font:
-    12px/24px "JetBrains Mono",
-    monospace;
-  font-variant-ligatures: none;
-  tab-size: 4;
-  outline: none;
-  white-space: pre;
+.code-area .cm-editor { width: 100%; }
+.code-area .cm-scroller {
   overflow: auto;
+  font: 12px/24px "JetBrains Mono", monospace;
 }
-.code-area .code-highlight {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-  pointer-events: none;
+.code-area .cm-content {
+  min-height: 310px;
+  padding: 22px 0;
+  tab-size: 4;
 }
-.code-highlight code {
-  display: block;
-  width: max-content;
-  font: inherit;
-  transform: translate(var(--code-scroll-x, 0px), var(--code-scroll-y, 0px));
+.code-area .cm-line { padding: 0 16px; }
+.code-area .cm-gutters {
+  background: #fff;
+  color: #94a3b8;
+  border-right: 1px solid #f1f5f9;
+  padding-right: 8px;
 }
-.code-area .code-input textarea {
-  position: relative;
-  color: transparent;
-  caret-color: #334155;
-  -webkit-text-fill-color: transparent;
-}
-.code-input textarea::selection {
-  color: transparent;
-  background: #fecdd388;
-}
-@media (forced-colors: active) {
-  .code-area .code-highlight {
-    display: none;
-  }
-  .code-area .code-input textarea {
-    color: CanvasText;
-    caret-color: CanvasText;
-    -webkit-text-fill-color: currentColor;
-  }
-}
-.code-suggestions {
-  position: absolute;
-  z-index: 1;
-  inset-inline-start: 8px;
-  bottom: 8px;
-  max-width: calc(100% - 25px);
-  margin: 0;
-  padding: 3px;
-  list-style: none;
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
-  background: white;
-  box-shadow: 0 3px 10px #0f172a1a;
-  font: 12px/1.35 "JetBrains Mono", monospace;
-}
-.code-suggestions li {
-  padding: 4px 7px;
-  border-radius: 4px;
-  color: #334155;
-  cursor: pointer;
-}
-.code-suggestions li:is([aria-selected="true"], :hover) {
-  background: #e0e7ff;
-  color: #253677;
+.code-area .cm-focused { outline: none; }
+.code-area [aria-disabled="true"] { opacity: .65; }
+.completion-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  color: #64748b;
+  font-size: 11px;
 }
 .code-area:focus-within {
   box-shadow: inset 0 0 0 2px #fecdd3;
@@ -1197,11 +1120,8 @@ button svg {
   height: 13px;
 }
 @media (min-width: 1600px) {
-  .code-area {
+  .code-area .cm-content {
     min-height: 390px;
-  }
-  .code-area :is(textarea, .code-highlight) {
-    min-height: 346px;
   }
 }
 @media (max-width: 1100px) {
@@ -1243,9 +1163,11 @@ button svg {
   .topbar {
     padding: 0 28px;
   }
-  .code-area :is(textarea, .code-highlight) {
+  .code-area .cm-scroller {
     font-size: 11px;
-    padding: 0 10px;
+  }
+  .code-area .cm-line {
+    padding-inline: 10px;
   }
   .completed-label {
     display: none;
@@ -1300,12 +1222,8 @@ button svg {
   .lesson-panel {
     max-height: none;
   }
-  .code-area {
+  .code-area .cm-content {
     min-height: 280px;
-  }
-  .code-area :is(textarea, .code-highlight) {
-    font-size: 12px;
-    min-height: 236px;
   }
   .course-art {
     width: 140px;
@@ -1454,13 +1372,6 @@ button svg {
   }
   .lesson-content h2 {
     font-size: 23px;
-  }
-  .code-area :is(textarea, .code-highlight) {
-    font-size: 11px;
-  }
-  .line-numbers {
-    --gutter-start: 10px;
-    --gutter-end: 10px;
   }
   .practice-note {
     margin-bottom: 20px;

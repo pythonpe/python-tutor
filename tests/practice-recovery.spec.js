@@ -268,12 +268,10 @@ test("archived code remains readable after its entire course is removed", async 
   await page
     .getByRole("button", { name: "Revisar ejercicios", exact: true })
     .click();
-  await expect(page.getByLabel("Código Python")).toHaveValue(
-    'nombre = "Ada"\nprint("Hola, " + nombre)',
-  );
+  await expect(page.getByLabel("Código Python")).toHaveText('nombre = "Ada"\nprint("Hola, " + nombre)', { useInnerText: true });
   await expect(page.getByLabel("Código Python")).toHaveAttribute(
-    "readonly",
-    "",
+    "aria-readonly",
+    "true",
   );
   await expect(page.getByLabel("Salida del programa")).toHaveText("Hola, Ada");
   await expect(

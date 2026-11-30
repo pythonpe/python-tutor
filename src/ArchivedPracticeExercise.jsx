@@ -1,4 +1,5 @@
 import React from "react";
+import { PythonEditor } from "./PythonEditor.jsx";
 
 // Historical snapshots contain visible content only: no checks, answer keys or
 // authored hints are available for another attempt against an old publication.
@@ -45,14 +46,7 @@ export function ArchivedPracticeExercise({ entry }) {
         <>
           <section className="editor-panel panel">
             <div className="editor-toolbar">main.py · Solo lectura</div>
-            <div className="code-area">
-              <textarea
-                aria-label="Código Python"
-                value={work.code ?? exercise.starter}
-                readOnly
-                spellCheck="false"
-              />
-            </div>
+            <PythonEditor value={work.code ?? exercise.starter ?? ""} readOnly />
           </section>
           <section className="output-panel panel">
             <div className="panel-heading">

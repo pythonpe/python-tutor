@@ -61,9 +61,7 @@ test("keeps equal exercise IDs in different courses and retains drafts across na
   await page.getByLabel("Código Python").fill('nombre = "Borrador"');
   await rail.getByRole("button").nth(1).click();
   await rail.getByRole("button").nth(0).click();
-  await expect(page.getByLabel("Código Python")).toHaveValue(
-    'nombre = "Borrador"',
-  );
+  await expect(page.getByLabel("Código Python")).toHaveText('nombre = "Borrador"', { useInnerText: true });
   await expect(rail.getByRole("button").nth(0)).toContainText("En progreso");
   await page
     .getByRole("button", { name: "Cursos y rutas", exact: true })
@@ -74,9 +72,7 @@ test("keeps equal exercise IDs in different courses and retains drafts across na
       i === 0 ? text.replace("Pendiente", "En progreso") : text,
     ),
   );
-  await expect(page.getByLabel("Código Python")).toHaveValue(
-    'nombre = "Borrador"',
-  );
+  await expect(page.getByLabel("Código Python")).toHaveText('nombre = "Borrador"', { useInnerText: true });
   await expect(page.getByText("El tutor no está configurado.")).toBeVisible();
   await page
     .getByRole("button", { name: "Configurar tutor", exact: true })
@@ -196,9 +192,7 @@ test("reload restores mixed partial work, selected exercise, order and visible f
     "aria-current",
     "step",
   );
-  await expect(page.getByLabel("Código Python")).toHaveValue(
-    'nombre = "Guardado"',
-  );
+  await expect(page.getByLabel("Código Python")).toHaveText('nombre = "Guardado"', { useInnerText: true });
   await expect(rail.getByRole("button").nth(1)).toContainText("En progreso");
   await rail.getByRole("button").nth(0).click();
   await expect(page.getByLabel("Compara edad con 7")).toBeChecked();
@@ -537,9 +531,7 @@ test("practice saves visible work without authored answers or making course draf
   await page.reload();
   await enterCourse(page);
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await expect(page.getByLabel("Código Python")).not.toHaveValue(
-    'nombre = "Solo curso"',
-  );
+  await expect(page.getByLabel("Código Python")).not.toHaveText('nombre = "Solo curso"', { useInnerText: true });
   await page.getByRole("button", { name: "Práctica", exact: true }).click();
   await expect(page.getByLabel("Compara edad con 7")).toBeChecked();
   await expect(page.getByLabel("Progreso de la ronda")).toHaveAttribute(
@@ -570,10 +562,10 @@ test("restores a legacy practice round without overwriting it", async ({ page, c
   });
   await page.reload();
   await page.getByRole("button", { name: "Práctica", exact: true }).click();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# antes de migrar");
+  await expect(page.getByLabel("Código Python")).toHaveText("# antes de migrar", { useInnerText: true });
   await page.reload();
   await page.getByRole("button", { name: "Práctica", exact: true }).click();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# antes de migrar");
+  await expect(page.getByLabel("Código Python")).toHaveText("# antes de migrar", { useInnerText: true });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("python-tutor:learner-store:v1")).records["python-tutor:practice:v1"])).toBe(legacy);
 });
 
@@ -606,9 +598,9 @@ test("keeps original and personal courses with the same local ID independent", a
   await rail.getByRole("button", { name: /Ejercicio personal/ }).click();
   await page.getByLabel("Código Python").fill("# personal");
   await rail.getByRole("button", { name: /Actividad 1/ }).click();
-  await expect(page.getByLabel("Código Python")).not.toHaveValue("# personal");
+  await expect(page.getByLabel("Código Python")).not.toHaveText("# personal", { useInnerText: true });
   await page.reload();
   await page.getByRole("button", { name: "Práctica", exact: true }).click();
   await rail.getByRole("button", { name: /Ejercicio personal/ }).click();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# personal");
+  await expect(page.getByLabel("Código Python")).toHaveText("# personal", { useInnerText: true });
 });

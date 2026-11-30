@@ -80,7 +80,7 @@ test("a beginner progresses through fundamentals with real Python", async ({
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
   const expressionsStarter = await page
     .getByLabel("Código Python")
-    .inputValue();
+    .innerText();
   await page
     .getByLabel("Código Python")
     .fill("# borrador que no debe guardarse");
@@ -100,8 +100,8 @@ test("a beginner progresses through fundamentals with real Python", async ({
     page.getByRole("button", { name: /01 Valores y variables Completado/ }),
   ).toBeVisible();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await expect(page.getByLabel("Código Python")).toHaveValue(
-    expressionsStarter,
+  await expect(page.getByLabel("Código Python")).toHaveText(
+    expressionsStarter, { useInnerText: true },
   );
   await expect(page.getByText("Pista 1 de 2")).toHaveCount(0);
   await expect(

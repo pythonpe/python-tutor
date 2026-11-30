@@ -70,6 +70,20 @@ export async function serveCatalog(context, value = publication()) {
     else await route.fulfill({ status: 404 });
   });
 }
+// Paste through CodeMirror so multiline replacements preserve the exact document.
+export async function fillPython(editor, text) {
+  await editor.press("ControlOrMeta+a");
+  if (text === "") {
+    await editor.press("Backspace");
+    return;
+  }
+  await editor.evaluate((element, code) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", code);
+    element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData }));
+  }, text);
+}
+
 export async function enterCourse(
   page,
   {

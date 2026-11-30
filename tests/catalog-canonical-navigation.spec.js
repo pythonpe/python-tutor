@@ -47,5 +47,5 @@ test('opens canonical catalog identities and keeps shared learning when a new re
   await expect(page.getByRole('heading', { name: 'Registro datos-2', exact: true })).toBeVisible();
   await expect(page.getByText('1 / 1 ejercicios', { exact: true })).toBeVisible();
   // Course drafts retain their existing session-only behavior.
-  await expect(page.getByLabel('Código Python')).toHaveValue('# Guarda un nombre y úsalo en el saludo\nnombre = ""\nprint("Hola, " + nombre)');
+  await expect(page.getByLabel('Código Python')).toHaveText('# Guarda un nombre y úsalo en el saludo\nnombre = ""\nprint("Hola, " + nombre)', { useInnerText: true });
 });

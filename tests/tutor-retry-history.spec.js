@@ -1,4 +1,4 @@
-import { test, expect, enterCourse } from "./fixtures/catalog.js";
+import { test, expect, enterCourse, fillPython } from "./fixtures/catalog.js";
 import { setup, frame } from "./fixtures/tutor.js";
 import { streamingOpenRouter } from "./fixtures/openrouter.js";
 
@@ -11,7 +11,7 @@ test("retry after reload preserves captures and partials without borrowing later
   const fixture = await streamingOpenRouter(page);
   try {
     await page.getByRole("button", { name: "Cerrar Tutor" }).click();
-    await page.getByLabel("Código Python").fill("# captura persistida");
+    await fillPython(page.getByLabel("Código Python"), "# captura persistida");
     await page.getByRole("button", { name: "Tutor IA" }).click();
     await page.getByLabel("Mensaje al tutor").fill("Pregunta pendiente");
     await page.getByRole("button", { name: "Enviar", exact: true }).click();
@@ -19,7 +19,7 @@ test("retry after reload preserves captures and partials without borrowing later
     fixture.responses[0].end(frame("Parcial persistido") + frame("", "length"));
     await expect(page.getByText(/límite de salida/)).toBeVisible();
     await page.getByRole("button", { name: "Cerrar Tutor" }).click();
-    await page.getByLabel("Código Python").fill("# captura posterior");
+    await fillPython(page.getByLabel("Código Python"), "# captura posterior");
     await page.getByRole("button", { name: "Tutor IA" }).click();
     await page.getByLabel("Mensaje al tutor").fill("Pregunta posterior");
     await page.getByRole("button", { name: "Enviar", exact: true }).click();

@@ -427,8 +427,8 @@ test("choice hints and fallback feedback work without a tutor while course draft
   await practice
     .getByRole("button", { name: /1\. Tu primera variable/ })
     .click();
-  await expect(practice.getByLabel("Código Python")).toHaveValue(
-    /Borrador temporal/,
+  await expect(practice.getByLabel("Código Python")).toHaveText(
+    /Borrador temporal/, { useInnerText: true },
   );
   await practice
     .getByLabel("Código Python")
@@ -441,8 +441,6 @@ test("choice hints and fallback feedback work without a tutor while course draft
   await page.reload();
   await enterCourse(page);
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await expect(practice.getByLabel("Código Python")).not.toHaveValue(
-    'nombre = "Ada"\nprint("Hola, " + nombre)',
-  );
+  await expect(practice.getByLabel("Código Python")).not.toHaveText('nombre = "Ada"\nprint("Hola, " + nombre)', { useInnerText: true });
   await expect(practice).toContainText("1 de 2 ejercicios completados");
 });

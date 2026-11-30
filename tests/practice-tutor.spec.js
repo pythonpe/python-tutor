@@ -1,4 +1,4 @@
-import { test, expect, publication, updateCourse, serveCatalog } from './fixtures/catalog.js';
+import { test, expect, publication, updateCourse, serveCatalog, fillPython } from './fixtures/catalog.js';
 import { setup, model, frame } from './fixtures/tutor.js';
 
 test.use({ ignoreHTTPSErrors: true });
@@ -117,10 +117,10 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
     await expect(practice(page)).toHaveAttribute('aria-current', 'page');
     await expect(page.getByLabel('Mensaje al tutor')).toBeFocused();
     if (viewport.width < 821) await page.getByRole('button', { name: 'Cerrar tutor', exact: true }).click();
-    await page.getByLabel('Código Python').fill('print("ejecución original")');
+    await fillPython(page.getByLabel('Código Python'), 'print("ejecución original")');
     await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
     await expect(page.getByLabel('Salida del programa')).toHaveText('ejecución original');
-    await page.getByLabel('Código Python').fill('# borrador posterior');
+    await fillPython(page.getByLabel('Código Python'), '# borrador posterior');
     await send(page, 'Revisa mi código');
     await expect(page.getByText(/límite de salida/)).toHaveCount(1);
     const codeRequest = structuredClone(requests[0]);
@@ -129,7 +129,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       lastResult: { previous: true, code: 'print("ejecución original")', output: 'ejecución original' },
     });
     if (viewport.width < 821) await page.getByRole('button', { name: 'Cerrar tutor', exact: true }).click();
-    await page.getByLabel('Código Python').fill('# captura no debe cambiar');
+    await fillPython(page.getByLabel('Código Python'), '# captura no debe cambiar');
     await rail(page).getByRole('button', { name: /Selección del tema/ }).click();
     await page.getByLabel('Guarda otra cosa', { exact: true }).check();
     await page.getByRole('button', { name: 'Comprobar', exact: true }).click();
@@ -267,7 +267,7 @@ for (const width of [1440, 390]) {
     } else {
       await expect(page.getByRole('dialog', { name: 'Tutor de práctica' })).toBeVisible();
       // The exercise is inert while the mobile dialog is open.
-      await code.focus();
+      await code.evaluate((editor) => editor.focus());
       expect(await page.evaluate(() => document.activeElement.closest('#practice-tutor-panel') !== null)).toBe(true);
     }
     await page.keyboard.press('Escape');

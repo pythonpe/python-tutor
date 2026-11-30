@@ -1,4 +1,4 @@
-import { test, expect, enterCourse } from "./fixtures/catalog.js";
+import { test, expect, enterCourse, fillPython } from "./fixtures/catalog.js";
 import { setup, model, frame } from "./fixtures/tutor.js";
 import { streamingOpenRouter } from "./fixtures/openrouter.js";
 
@@ -23,7 +23,7 @@ test("recovers a topic conversation and original exercise captures after reload 
   const requests = await setup(page);
   if (await page.getByRole("button", { name: "Cerrar Tutor" }).isVisible()) await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await page.getByLabel("Código Python").fill("# captura original");
+  await fillPython(page.getByLabel("Código Python"), "# captura original");
   await tutor(page);
   await send(page, "Pregunta original", 1);
   await page.getByRole("button", { name: "Cerrar Tutor" }).click();
@@ -31,7 +31,7 @@ test("recovers a topic conversation and original exercise captures after reload 
   await tutor(page);
   if (await page.getByRole("button", { name: "Cerrar Tutor" }).isVisible()) await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await page.getByLabel("Código Python").fill("# otro ejercicio");
+  await fillPython(page.getByLabel("Código Python"), "# otro ejercicio");
   await tutor(page);
   await send(page, "Segunda pregunta", 2);
   await page.reload();
@@ -44,9 +44,7 @@ test("recovers a topic conversation and original exercise captures after reload 
     page.getByText("Segunda pregunta", { exact: true }),
   ).toBeVisible();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await expect(page.getByLabel("Código Python")).not.toHaveValue(
-    "# otro ejercicio",
-  );
+  await expect(page.getByLabel("Código Python")).not.toHaveText("# otro ejercicio", { useInnerText: true });
   expect(requests).toHaveLength(2);
   await send(page, "Después de recargar", 3);
   expect(requests[2].messages.map((m) => m.role)).toEqual([
@@ -89,7 +87,7 @@ test("retains fifty exchanges, removes the oldest with notice, and sends only te
   const requests = await setup(page, model, "Respuesta breve");
   if (await page.getByRole("button", { name: "Cerrar Tutor" }).isVisible()) await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await page.getByLabel("Código Python").fill("");
+  await fillPython(page.getByLabel("Código Python"), "");
   await tutor(page);
   await page.route("https://openrouter.ai/api/v1/chat/completions", (route) => {
     requests.push(route.request().postDataJSON());
@@ -251,17 +249,17 @@ test("omits oldest complete captures to fit capacity while preserving current an
   );
   if (await page.getByRole("button", { name: "Cerrar Tutor" }).isVisible()) await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await page.getByLabel("Código Python").fill("# original " + "a".repeat(4000));
+  await fillPython(page.getByLabel("Código Python"), "# original " + "a".repeat(4000));
   await tutor(page);
   await send(page, "Pregunta antigua", 1);
   if (await page.getByRole("button", { name: "Cerrar Tutor" }).isVisible()) await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await page.getByLabel("Código Python").fill("# reciente");
+  await fillPython(page.getByLabel("Código Python"), "# reciente");
   await tutor(page);
   await send(page, "Pregunta reciente", 2);
   if (await page.getByRole("button", { name: "Cerrar Tutor" }).isVisible()) await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
-  await page.getByLabel("Código Python").fill("# actual");
+  await fillPython(page.getByLabel("Código Python"), "# actual");
   await tutor(page);
   await send(page, "Pregunta actual", 3);
   await expect(page.getByRole("alert")).toContainText(
@@ -409,7 +407,7 @@ test("study and tutor stay separate for original and personal courses with equal
   const requests = await setup(page);
   await send(page, "Pregunta del original", 1);
   await page.getByRole("button", { name: "Cerrar Tutor" }).click();
-  await page.getByLabel("Código Python").fill('nombre = "Ada"\nprint("Hola, " + nombre)');
+  await fillPython(page.getByLabel("Código Python"), 'nombre = "Ada"\nprint("Hola, " + nombre)');
   await page.getByRole("button", { name: "Ejecutar", exact: true }).click();
   await expect(page.getByText("1 / 12 ejercicios", { exact: true })).toBeVisible();
 

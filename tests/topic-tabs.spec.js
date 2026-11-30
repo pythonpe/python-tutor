@@ -51,7 +51,7 @@ test("the lesson and exercises occupy accessible tabs", async ({ page }) => {
   await page.getByRole("button", { name: /01 Valores y variables/ }).click();
   await expect(lesson).toHaveAttribute("aria-selected", "true");
   await exercises.click();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# mi borrador");
+  await expect(page.getByLabel("Código Python")).toHaveText("# mi borrador", { useInnerText: true });
 });
 
 test("a running program finishes while the lesson is open", async ({ page }) => {
@@ -91,7 +91,7 @@ test("mobile learners can complete a choice exercise and return to their draft",
   await page.getByRole("tab", { name: /Ejercicios/ }).click();
   await expect(page.getByRole("radio", { name: "Guarda 7 en edad" })).toBeChecked();
   await page.getByRole("button", { name: /1\. / }).click();
-  await expect(page.getByLabel("Código Python")).toHaveValue("# borrador móvil");
+  await expect(page.getByLabel("Código Python")).toHaveText("# borrador móvil", { useInnerText: true });
 });
 
 test('legacy topic tab history restores each visit and explicit selection starts at the lesson', async ({ page }) => {
