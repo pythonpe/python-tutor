@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/runtime/
+public/runtime-ios/
 test-results/
 playwright-report/
 

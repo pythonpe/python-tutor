@@ -37,7 +37,13 @@ export function usePython(onResult, enabled = true) {
     setStatus("loading");
     setInteractiveInput(null);
     setInputRequest(null);
-    const instance = new Worker(new URL("python-worker.js", document.baseURI));
+    const workerUrl = new URL("python-worker.js", document.baseURI);
+    // The version that fixes interactive input on iOS runs in module workers.
+    const useIOSRuntime = /iPhone|iPad|iPod/.test(navigator.userAgent) &&
+      typeof WebAssembly.Suspending === "function" &&
+      typeof WebAssembly.promising === "function";
+    if (useIOSRuntime) workerUrl.searchParams.set("runtime", "ios");
+    const instance = new Worker(workerUrl, { type: useIOSRuntime ? "module" : "classic" });
     worker.current = instance;
     timer.current = setTimeout(
       () => fail("No se pudo cargar Python. Comprueba la conexión y vuelve a intentarlo."),

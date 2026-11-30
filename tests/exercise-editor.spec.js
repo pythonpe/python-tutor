@@ -1,3 +1,4 @@
+import { devices } from "@playwright/test";
 import { test, expect, enterCourse } from "./fixtures/catalog.js";
 
 async function openCourseExercise(page) {
@@ -116,4 +117,23 @@ test("practice can stop an input dialog and run the exercise again", async ({ pa
   await response.fill("41");
   await dialog.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByLabel("Salida del programa")).toHaveText("Escribe un número\n42");
+});
+
+test.describe("iPhone", () => {
+  test.use({
+    userAgent: devices["iPhone 15"].userAgent,
+    viewport: devices["iPhone 15"].viewport,
+    hasTouch: true,
+  });
+
+  test("the program resumes after submitting an input answer", async ({ page }) => {
+    await openCourseExercise(page);
+    await page.getByLabel("Código Python").fill('nombre = input("Nombre: ")\nprint("Hola,", nombre)');
+    await page.getByRole("button", { name: "Ejecutar", exact: true }).tap();
+    const dialog = page.getByRole("dialog", { name: "Entrada del programa" });
+    await dialog.getByRole("textbox", { name: "Nombre:" }).fill("Ada");
+    await dialog.getByRole("button", { name: "Continuar" }).tap();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByLabel("Salida del programa")).toHaveText("Nombre: Hola, Ada");
+  });
 });

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`npm ci` copia el intérprete Pyodide fijado en el lockfile a `public/runtime/`. El sitio sirve esos archivos localmente; ejecutar Python no depende de un CDN ni de un backend. La primera carga descarga aproximadamente 13 MB de intérprete y biblioteca estándar desde el propio sitio. Las fuentes web son opcionales: la interfaz conserva fuentes del sistema como alternativa.
+`npm ci` copia los runtimes de Pyodide fijados en el lockfile a `public/runtime/` y `public/runtime-ios/`. El navegador descarga uno, según el soporte de ejecución interactiva en iOS. El sitio sirve esos archivos localmente; ejecutar Python no depende de un CDN ni de un backend. La primera carga descarga aproximadamente 13 MB de intérprete y biblioteca estándar desde el propio sitio. Las fuentes web son opcionales: la interfaz conserva fuentes del sistema como alternativa.
 
 ```sh
 npm test       # recorrido real en navegador con Playwright y Google Chrome

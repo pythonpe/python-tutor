@@ -1,5 +1,4 @@
 /* The interpreter lives off the UI thread. All runtime assets ship with the site. */
-importScripts("./runtime/pyodide.js");
 let output = "";
 let errors = "";
 let running = false;
@@ -7,9 +6,12 @@ let pendingInput;
 let inputId = 0;
 const interactiveInput = typeof WebAssembly.Suspending === "function" &&
   typeof WebAssembly.promising === "function";
+const workerUrl = new URL(self.location.href);
+const useIOSRuntime = workerUrl.searchParams.get("runtime") === "ios";
+const runtime = useIOSRuntime ? "runtime-ios" : "runtime";
 const append = (current, text) => (current + text + "\n").slice(0, 20000);
-const ready = loadPyodide({
-  indexURL: new URL("./runtime/", self.location.href).href,
+const options = {
+  indexURL: new URL(`./${runtime}/`, workerUrl).href,
   stdout: (text) => {
     output = append(output, text);
   },
@@ -17,7 +19,18 @@ const ready = loadPyodide({
     errors = append(errors, text);
   },
   stdin: () => null,
-}).then((python) => {
+};
+
+async function loadRuntime() {
+  if (useIOSRuntime) {
+    const { loadPyodide } = await import("./runtime-ios/pyodide.mjs");
+    return loadPyodide(options);
+  }
+  importScripts("./runtime/pyodide.js");
+  return self.loadPyodide(options);
+}
+
+const ready = loadRuntime().then((python) => {
   if (interactiveInput) {
     python.registerJsModule("_tutor_console", {
       request_input: (prompt) => new Promise((resolve) => {
