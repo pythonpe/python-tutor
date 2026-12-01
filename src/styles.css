@@ -618,6 +618,15 @@ button svg {
   line-height: inherit;
   color: inherit;
 }
+.lesson-content code:not(pre code) {
+  padding: .1em .3em;
+  border-radius: 4px;
+  background: #eef2f7;
+  color: #334155;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .9em;
+  overflow-wrap: anywhere;
+}
 .lesson-content .lesson-intro {
   color: #94a3b8;
   margin-bottom: 23px;

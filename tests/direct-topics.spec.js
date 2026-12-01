@@ -28,7 +28,10 @@ test('abre cada tema directamente, vuelve a descargarlo y permite reintentar', a
   await expect(python.locator('code')).toHaveClass('language-python');
   expect(await python.textContent()).toBe(example);
   await expect(page.locator('pre[aria-label="text"] code')).toHaveText('Hola');
-  await expect(page.locator('p > code')).toHaveText('print');
+  const inlineCode = page.locator('p > code');
+  await expect(inlineCode).toHaveText('print');
+  await expect(inlineCode).toHaveCSS('background-color', 'rgb(238, 242, 247)');
+  await expect(python.locator('code')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await page.locator('.lesson-code').filter({has:python}).getByRole('button',{name:'Copiar'}).click();
   await expect(page.getByText('Código copiado')).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(example);
