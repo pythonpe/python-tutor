@@ -35,6 +35,7 @@ import { Icon } from "./Icon.jsx";
 import { ExerciseWorkspace } from "./ExerciseWorkspace.jsx";
 import { Practice } from "./Practice.jsx";
 import { PersonalGenerator } from "./PersonalGenerator.jsx";
+import { personalRoutesEnabled } from "./personalCatalog.js";
 import { PracticeTutor } from "./PracticeTutor.jsx";
 import { createPracticeRound } from "./practiceRound.js";
 import { loadPractice, savePractice } from "./practiceStorage.js";
@@ -560,7 +561,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
             )}
           />
         )}
-        {import.meta.env.DEV && <div hidden={view !== "personal-generator"}><PersonalGenerator onConfigure={() => setSettingsOpen(true)} visible={view === "personal-generator"} publication={publication} onIncorporated={onPersonalIncorporated} access={access} onClose={() => navigate(rootLocation)} /></div>}
+        {personalRoutesEnabled && <div hidden={view !== "personal-generator"}><PersonalGenerator onConfigure={() => setSettingsOpen(true)} visible={view === "personal-generator"} publication={publication} onIncorporated={onPersonalIncorporated} access={access} onClose={() => navigate(rootLocation)} /></div>}
         {view === "paths" && (
           <main className="courses catalog-page">
             <header className="catalog-heading">
@@ -575,7 +576,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                 a todos los temas
               </span>
             </header>
-            {import.meta.env.DEV && <button onClick={() => navigate({ screen: "personal-generator" })}>Crear ruta personal</button>}
+            {personalRoutesEnabled && <button onClick={() => navigate({ screen: "personal-generator" })}>Crear ruta personal</button>}
             <div className="resource-grid">
               {catalog.learningPaths.map((item, index) => {
                 const summaries = item.courseIds.map((id) =>

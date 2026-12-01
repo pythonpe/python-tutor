@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import App from "./App.jsx";
-import { composePersonalPublication } from "./personalCatalog.js";
+import { composePersonalPublication, personalRoutesEnabled } from "./personalCatalog.js";
 import { originalPublication } from "./identity.js";
 import { loadCatalog } from "./catalog.js";
 import { readCatalogBackup } from "./catalogCache.js";
@@ -19,7 +19,7 @@ export default function CatalogBootstrap() {
         if (remote.directTopics) remote.migrationBackup = await readCatalogBackup();
         active.current = remote;
         const original = originalPublication(remote);
-        const value = import.meta.env.DEV ? await composePersonalPublication(original, { refresh: true }) : original;
+        const value = personalRoutesEnabled ? await composePersonalPublication(original, { refresh: true }) : original;
         if (!controller.signal.aborted) setPublication(value);
       } catch (reason) {
         if (!controller.signal.aborted) setError(reason.message || "Error de red al descargar el catálogo.");

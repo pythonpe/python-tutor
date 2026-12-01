@@ -3,6 +3,8 @@ import { courseIdentity, originalCourseId, originalLocalId } from "./identity.js
 import { learnerGet, learnerSet, learnerRevision, performLearnerOperation } from "./learnerStore.js";
 
 const pathsKey = "python-tutor:personal-paths:v1";
+export const personalRoutesEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_PERSONAL_ROUTES === "true";
+
 const draftKey = "python-tutor:personal-generator:draft:v1";
 const debtKey = "python-tutor:personal-generator:pending-consumption:v1";
 async function digest(source) {
