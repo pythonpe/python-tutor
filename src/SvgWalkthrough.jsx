@@ -62,39 +62,41 @@ export default function SvgWalkthrough({ walkthrough, example, session }) {
         <div className="svg-walkthrough-graphic">
           {renderNode(graphic, step, `${scenario.id}:${stepNumber}`, scenario.label)}
         </div>
-        {code && (
-          <pre className="walkthrough-code svg-walkthrough-code" aria-label="Código del recorrido"><code>
-            {code.split("\n").map((line, index) => (
-              <span key={index} aria-current={step.line === index + 1 ? "step" : undefined}>
-                {line}{"\n"}
-              </span>
-            ))}
-          </code></pre>
-        )}
-      </div>
-      <div className="svg-walkthrough-readout" aria-live="polite">
-        <p>{step.explanation}</p>
-        {output && (
-          <div className="walkthrough-output">
-            <strong>Salida</strong>
-            <pre aria-label="Salida del recorrido">{output}</pre>
+        <div className="svg-walkthrough-details">
+          {code && (
+            <pre className="walkthrough-code svg-walkthrough-code" aria-label="Código del recorrido"><code>
+              {code.split("\n").map((line, index) => (
+                <span key={index} aria-current={step.line === index + 1 ? "step" : undefined}>
+                  {line}{"\n"}
+                </span>
+              ))}
+            </code></pre>
+          )}
+          <div className="svg-walkthrough-controls" role="group" aria-label="Controles del recorrido">
+            <button type="button" aria-label="Anterior" title="Anterior" disabled={stepNumber === 1}
+              onClick={() => change({ ...position, step: position.step - 1 })}>
+              <Icon name="back" />
+            </button>
+            <button type="button" aria-label="Siguiente" title="Siguiente" disabled={stepNumber === stepCount}
+              onClick={() => change({ ...position, step: position.step + 1 })}>
+              <Icon name="forward" />
+            </button>
+            <button type="button" aria-label="Reiniciar" title="Reiniciar"
+              onClick={() => change({ ...position, step: 0 })}>
+              <Icon name="restart" />
+            </button>
+            <output aria-label="Paso del recorrido">{stepNumber} / {stepCount}</output>
           </div>
-        )}
-      </div>
-      <div className="svg-walkthrough-controls" role="group" aria-label="Controles del recorrido">
-        <button type="button" aria-label="Anterior" title="Anterior" disabled={stepNumber === 1}
-          onClick={() => change({ ...position, step: position.step - 1 })}>
-          <Icon name="back" />
-        </button>
-        <button type="button" aria-label="Siguiente" title="Siguiente" disabled={stepNumber === stepCount}
-          onClick={() => change({ ...position, step: position.step + 1 })}>
-          <Icon name="forward" />
-        </button>
-        <button type="button" aria-label="Reiniciar" title="Reiniciar"
-          onClick={() => change({ ...position, step: 0 })}>
-          <Icon name="restart" />
-        </button>
-        <output aria-label="Paso del recorrido">{stepNumber} / {stepCount}</output>
+          <div className="svg-walkthrough-readout" aria-live="polite">
+            <p>{step.explanation}</p>
+            {output && (
+              <div className="walkthrough-output">
+                <strong>Salida</strong>
+                <pre aria-label="Salida del recorrido">{output}</pre>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

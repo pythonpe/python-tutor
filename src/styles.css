@@ -608,6 +608,17 @@ button svg {
   color: #64748b;
   margin-bottom: 13px;
 }
+.lesson-panel .lesson-content > :is(p, ul, ol, blockquote) {
+  max-inline-size: 72ch;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #475569;
+}
+.lesson-panel .lesson-content > blockquote p {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
 .lesson-content .lesson-intro {
   color: #94a3b8;
   margin-bottom: 23px;
@@ -2192,6 +2203,7 @@ textarea:focus-visible {
   --scene-active: #fef2f2;
   container-type: inline-size;
   min-width: 0;
+  max-inline-size: 52rem;
   border-color: #e2e8f0;
 }
 .svg-walkthrough-scenarios, .svg-walkthrough-controls {
@@ -2225,7 +2237,8 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .svg-walkthrough-scene { display: grid; gap: 1rem; align-items: start; }
-.svg-walkthrough-scene.has-code { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.svg-walkthrough-scene.has-code { grid-template-columns: minmax(0, .45fr) minmax(0, .55fr); }
+.svg-walkthrough-details { min-width: 0; }
 .svg-walkthrough-graphic svg { display: block; width: 100%; height: auto; max-width: 42rem; margin-inline: auto; }
 .svg-walkthrough [data-walkthrough-hidden] { display: none; }
 .svg-walkthrough [data-style="surface"] { fill: var(--scene-surface); stroke: var(--scene-border); }
@@ -2249,7 +2262,8 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) { .svg-walkthrough [data-walkthrough-animate] { animation: none; } }
 .svg-walkthrough-code { margin: 0; min-width: 0; }
 .svg-walkthrough-code [aria-current="step"] { background: #3b2e42; box-shadow: inset 3px 0 #fda4af; }
-.svg-walkthrough-readout { margin-block: 1rem; }
+.svg-walkthrough-code + .svg-walkthrough-controls,
+.svg-walkthrough-readout { margin-block-start: .75rem; }
 .svg-walkthrough-readout p { margin-bottom: 0; }
 .svg-walkthrough-readout .walkthrough-output { margin-top: .6rem; }
 @container (max-width: 39rem) { .svg-walkthrough-scene.has-code { grid-template-columns: minmax(0, 1fr); } }
