@@ -164,9 +164,9 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
     });
     return () => { cancelled = true; };
   }, [practiceRound, practiceStorageAvailable, reviewingPractice]);
-  const [learningTab, setLearningTab] = useState("lesson");
   const topicSessions = useRef(new Map());
   const focusTutorAfterSettings = useRef(false);
+  const focusExercisesAfterNavigation = useRef(false);
   const rootLocation = {
     screen: "paths",
     pathId: null,
@@ -202,6 +202,12 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
       else document.querySelector(".topic-tutor-dock textarea")?.focus();
     }
   }, [settingsOpen]);
+  useEffect(() => {
+    if (focusExercisesAfterNavigation.current) {
+      focusExercisesAfterNavigation.current = false;
+      document.getElementById("exercises-tab")?.focus();
+    }
+  }, [location]);
   function navigate(next) {
     if (next.screen === "practice")
       setPracticeRound((round) => round || createPracticeRound(publication));
@@ -229,6 +235,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
     course?.topics.find((item) => item.id === location.topicId) ||
     course?.topics[0];
   const view = location.screen;
+  const offerExercises = topic?.exercises.length > 0 && location.lessonTab !== "exercises";
   const storageMessage =
     state?.message ||
     (!course
@@ -393,10 +400,6 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
             Configuración
           </button>
         </nav>
-        <div className="sidebar-note">
-          <strong>Un paso a la vez.</strong>
-          <p>La mejor forma de aprender a programar es programando.</p>
-        </div>
         <div className="local-note">
           <span className="green-dot" />
           Sin cuenta. A tu ritmo.
@@ -905,13 +908,11 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                   conversation={conversation}
                   session={(() => {
                     const key = JSON.stringify([course.id, topic.id, workspaceVersion]);
-                    if (!topicSessions.current.has(key)) topicSessions.current.set(key, { tab: "lesson", exerciseIndex: 0, exercises: {} });
+                    if (!topicSessions.current.has(key)) topicSessions.current.set(key, { exerciseIndex: 0, exercises: {} });
                     return topicSessions.current.get(key);
                   })()}
                   lessonLocation={location}
                   navigateLesson={navigate}
-                  learningTab={learningTab}
-                  setLearningTab={setLearningTab}
                   tutorOpen={tutorOpen}
                   setTutorOpen={setTutorOpen}
                   onConfigure={() => setSettingsOpen(true)}
@@ -935,19 +936,32 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                     </button>
                   </section>
                 )}
-                <button
-                  className="primary"
-                  onClick={() => {
-                    const index = course.topics.indexOf(topic);
-                    if (index < course.topics.length - 1)
-                      openTopic(course, course.topics[index + 1]);
-                    else navigate({ screen: "topics" });
-                  }}
-                >
-                  {topic === course.topics.at(-1)
-                    ? "Volver a temas"
-                    : "Siguiente tema"}
-                </button>
+                <div className="topic-actions">
+                  {offerExercises && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        focusExercisesAfterNavigation.current = true;
+                        navigate({ lessonTab: "exercises" });
+                      }}
+                    >
+                      Ir a ejercicios <Icon name="arrow" />
+                    </button>
+                  )}
+                  <button
+                    className={offerExercises ? "secondary" : "primary"}
+                    onClick={() => {
+                      const index = course.topics.indexOf(topic);
+                      if (index < course.topics.length - 1)
+                        openTopic(course, course.topics[index + 1]);
+                      else navigate({ screen: "topics" });
+                    }}
+                  >
+                    {topic === course.topics.at(-1)
+                      ? "Volver a temas"
+                      : "Siguiente tema"}
+                  </button>
+                </div>
               </>
             )}
           </main>
@@ -1036,8 +1050,6 @@ function LearningWorkspace({
   session,
   lessonLocation,
   navigateLesson,
-  learningTab,
-  setLearningTab,
   onConfigure,
   personalExecutionFor,
   tutorOpen,
@@ -1045,18 +1057,20 @@ function LearningWorkspace({
 }) {
   const [directLesson, setDirectLesson] = useState(null);
   const [exerciseIndex, setExerciseIndexState] = useState(session.exerciseIndex);
-  const [tab, setTabState] = useState(lessonLocation.lessonTab || "lesson");
+  const exercisePanel = useRef(null);
+  const tab = lessonLocation.lessonTab || "lesson";
   const lesson = topic.lessons?.find(item => item.id === lessonLocation.lessonId) || topic.lessons?.[0];
-  useEffect(() => { setTabState(lessonLocation.lessonTab || "lesson"); }, [topic, lessonLocation.lessonTab]);
   const [, refreshExercise] = useState(0);
-  const previousLearningTab = useRef(learningTab);
-  const setTab = (value) => { session.tab = value; setTabState(value); setLearningTab(value); if (value !== tab) navigateLesson({ lessonTab: value, lessonId: lesson?.id }); };
+  const setTab = (value) => {
+    if (value !== tab) navigateLesson({ lessonTab: value, lessonId: lesson?.id });
+  };
   const setExerciseIndex = (value) => { session.exerciseIndex = value; setExerciseIndexState(value); };
-  useEffect(() => {
-    if (previousLearningTab.current !== learningTab && learningTab === "tutor") setTutorOpen(true);
-    previousLearningTab.current = learningTab;
-  }, [learningTab]);
+  const stepToExercise = (index) => {
+    setExerciseIndex(index);
+    exercisePanel.current?.focus();
+  };
   const exercise = topic.exercises[exerciseIndex];
+  const exerciseCount = topic.exercises.length;
   const topicCompleted = topic.exercises.filter((item) =>
     completed.includes(item.id),
   ).length;
@@ -1073,7 +1087,7 @@ function LearningWorkspace({
           <div className="exercise-heading">
             <h2>Ahora te toca a ti</h2>
             <span>
-              {topicCompleted} de {topic.exercises.length} ejercicios
+              {topicCompleted} de {exerciseCount} ejercicios
               completados
             </span>
           </div>
@@ -1116,7 +1130,7 @@ function LearningWorkspace({
       )}
       label={`EJERCICIO ${exerciseIndex + 1}`}
     >
-      {({ content, context }) => (
+      {({ content, context, isRunning }) => (
         <div className="topic-workspace">
             <div
               role="tablist"
@@ -1125,7 +1139,7 @@ function LearningWorkspace({
             >
               {[
                 ["lesson", "Lección"],
-                ["exercises", `Ejercicios (${topicCompleted}/${topic.exercises.length})`],
+                ["exercises", `Ejercicios (${topicCompleted}/${exerciseCount})`],
               ].map(([id, label]) => (
                 <button
                   key={id}
@@ -1150,6 +1164,13 @@ function LearningWorkspace({
                     }
                   }}
                 >
+                  {id === "exercises" && (
+                    <span
+                      className="exercise-progress-ring"
+                      style={{ "--exercise-progress": `${(topicCompleted / exerciseCount) * 100}%` }}
+                      aria-hidden="true"
+                    />
+                  )}
                   {label}
                 </button>
               ))}
@@ -1194,7 +1215,33 @@ function LearningWorkspace({
               </div>}
             </div>
           </section>
-          <div role="tabpanel" tabIndex={0} id="exercises-panel" aria-labelledby="exercises-tab" hidden={tab !== "exercises"}>{content}</div>
+          <div
+            ref={exercisePanel}
+            role="tabpanel"
+            tabIndex={0}
+            id="exercises-panel"
+            aria-labelledby="exercises-tab"
+            hidden={tab !== "exercises"}
+          >
+            {content}
+            <nav className="exercise-stepper" aria-label="Navegación entre ejercicios">
+              <button
+                className="secondary"
+                disabled={isRunning || exerciseIndex === 0}
+                onClick={() => stepToExercise(exerciseIndex - 1)}
+              >
+                <Icon name="back" /> Anterior
+              </button>
+              <span aria-live="polite">Ejercicio {exerciseIndex + 1} de {exerciseCount}</span>
+              <button
+                className="secondary"
+                disabled={isRunning || exerciseIndex === exerciseCount - 1}
+                onClick={() => stepToExercise(exerciseIndex + 1)}
+              >
+                Siguiente <Icon name="forward" />
+              </button>
+            </nav>
+          </div>
           <button className="tutor-launcher" onClick={() => setTutorOpen(true)} aria-expanded={tutorOpen} aria-controls="tutor-panel">Tutor IA</button>
           <TopicTutor open={tutorOpen} onClose={() => setTutorOpen(false)}>
             <TutorPanel

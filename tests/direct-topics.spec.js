@@ -22,6 +22,7 @@ test('abre cada tema directamente, vuelve a descargarlo y permite reintentar', a
   expect(requests).toEqual(['catalog.json']);
   await enterCourse(page,{path:'Ruta',course:'Curso'});
   await expect(page.getByText('Primera versión')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Ir a ejercicios'})).toHaveCount(0);
   await expect(page.getByText('Consejo Consejo útil.',{exact:true})).toBeVisible();
   const python = page.getByLabel('Ejemplo de Python', {exact:true});
   await expect(python.locator('.hljs-keyword')).toHaveText('if');
@@ -82,8 +83,12 @@ test('el tema directo permite practicar sus ejercicios', async ({ page, context 
   });
   await page.goto('/');
   await enterCourse(page,{path:'Ruta',course:'Curso'});
-  await page.getByRole('tab',{name:/Ejercicios/}).click();
+  await page.getByRole('button',{name:'Ir a ejercicios'}).click();
   await expect(page.getByText('¿Qué hace?')).toBeVisible();
+  const stepper = page.getByRole('navigation',{name:'Navegación entre ejercicios'});
+  await expect(stepper).toContainText('Ejercicio 1 de 1');
+  await expect(stepper.getByRole('button',{name:'Anterior'})).toBeDisabled();
+  await expect(stepper.getByRole('button',{name:'Siguiente'})).toBeDisabled();
   await page.getByRole('tab',{name:'Lección'}).click();
   await expect(page.getByText('Contenido')).toBeVisible();
 });
@@ -145,15 +150,22 @@ test('el contenido publicado sirve ejercicios al abrir el tema', async ({page, c
   test.skip(!process.env.CONTENT_REPO, 'Set CONTENT_REPO to the built publisher checkout');
   const {readFile} = await import('node:fs/promises');
   const {join} = await import('node:path');
+  const publicDir = join(process.env.CONTENT_REPO, 'public');
+  const catalog = JSON.parse(await readFile(join(publicDir, 'catalog.json'), 'utf8'));
+  const path = catalog.learningPaths[0];
+  const course = catalog.courses.find(item => item.id === path.courseIds[0]);
+  const exercises = JSON.parse(await readFile(join(publicDir, course.topics[0].exercisesFile), 'utf8'));
   await context.unrouteAll({behavior:'wait'});
   await context.route(`${sourceBase}**`, async route => {
-    try { await route.fulfill({body:await readFile(join(process.env.CONTENT_REPO,'public',route.request().url().slice(sourceBase.length)))}); }
+    try { await route.fulfill({body:await readFile(join(publicDir,route.request().url().slice(sourceBase.length)))}); }
     catch { await route.fulfill({status:404}); }
   });
   await page.goto('/');
-  await enterCourse(page);
-  await page.getByRole('tab',{name:/Ejercicios/}).click();
-  await expect(page.getByText('Tu primera variable').first()).toBeVisible();
+  await enterCourse(page,{path:path.title,course:course.title});
+  await page.getByRole('button',{name:'Ir a ejercicios'}).click();
+  await expect(page.getByRole('heading',{name:exercises[0].title,exact:true})).toBeVisible();
+  await page.getByRole('navigation',{name:'Navegación entre ejercicios'}).getByRole('button',{name:'Siguiente'}).click();
+  await expect(page.getByRole('heading',{name:exercises[1].title,exact:true})).toBeVisible();
 });
 
 test('carga recorridos por tema, mantiene cada aparición independiente y permite reintentar', async ({page, context}) => {

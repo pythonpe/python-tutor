@@ -135,23 +135,6 @@ button svg {
 .nav.active:hover {
   background: #ffe4e6;
 }
-.sidebar-note {
-  margin-top: auto;
-  border: 1px solid #e5e7eb;
-  background: #fafbfc;
-  border-radius: 12px;
-  padding: 17px 14px;
-}
-.sidebar-note strong {
-  display: block;
-  font-size: 12px;
-  margin: 14px 0 6px;
-}
-.sidebar-note p {
-  font-size: 11px;
-  line-height: 1.7;
-  margin: 0;
-}
 .tiny-code {
   color: #dc2626;
   font: 18px monospace;
@@ -160,6 +143,7 @@ button svg {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: auto;
   color: #94a3b8;
   font-size: 10px;
   padding: 23px 9px 0;
@@ -1206,7 +1190,6 @@ button svg {
     flex-shrink: 0;
   }
   .nav-label,
-  .sidebar-note,
   .local-note {
     display: none;
   }
@@ -1562,11 +1545,33 @@ button svg {
   gap: 20px;
 }
 .learning-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background: none;
   border: 0;
   border-bottom: 3px solid transparent;
   padding: 14px 8px;
   color: #64748b;
+}
+.learning-tabs #exercises-tab {
+  padding-inline: 12px;
+  border-radius: 8px 8px 0 0;
+  background: #fff1f2;
+  color: #9f1239;
+  font-weight: 650;
+}
+.learning-tabs #exercises-tab:hover,
+.learning-tabs #exercises-tab[aria-selected="true"] {
+  background: #ffe4e6;
+}
+.exercise-progress-ring {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(#be123c var(--exercise-progress), #e7a4af 0);
+  mask-image: radial-gradient(closest-side, transparent 59%, #000 64%);
 }
 .learning-tabs [aria-selected="true"] {
   border-bottom-color: #dc2626;
@@ -2060,7 +2065,6 @@ textarea:focus-visible {
     padding: 10px;
   }
   .practice-shell .nav-label,
-  .practice-shell .sidebar-note,
   .practice-shell .local-note {
     display: none;
   }
@@ -2174,6 +2178,31 @@ textarea:focus-visible {
 
 .topic-workspace { display: grid; gap: 20px; }
 .topic-workspace > [hidden] { display: none; }
+.topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.exercise-stepper {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+  text-align: center;
+}
+.exercise-stepper > button:first-child { justify-self: start; }
+.exercise-stepper > button:last-child { justify-self: end; }
+.exercise-stepper svg { width: 15px; height: 15px; }
+@media (max-width: 400px) {
+  .exercise-stepper { grid-template-columns: 1fr 1fr; }
+  .exercise-stepper > span { grid-area: 1 / 1 / 2 / -1; }
+}
 
 .tutor-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 20; min-height: 48px; padding: 12px 20px; border: 0; border-radius: 28px; background: #b91c1c; color: white; font-weight: 700; box-shadow: 0 8px 25px #17203340; cursor: pointer; }
 .topic-tutor-dock { position: fixed; inset: 0 0 0 auto; width: min(440px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; box-shadow: 0 0 32px #17203333; overflow: hidden; }

@@ -1,5 +1,37 @@
 import { test, expect, enterCourse } from "./fixtures/catalog.js";
 
+test("opens exercises from the lesson footer and navigates the topic on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await enterCourse(page);
+
+  const openExercises = page.getByRole("button", { name: "Ir a ejercicios" });
+  const exercisesTab = page.getByRole("tab", { name: "Ejercicios (0/2)", exact: true });
+  const stepper = page.getByRole("navigation", { name: "Navegación entre ejercicios" });
+  const previous = stepper.getByRole("button", { name: "Anterior" });
+  const next = stepper.getByRole("button", { name: "Siguiente" });
+  const editor = page.getByLabel("Código Python");
+
+  await expect(page.getByRole("button", { name: "Siguiente tema" })).toBeVisible();
+  await openExercises.click();
+  await expect(exercisesTab).toBeFocused();
+  await expect(stepper).toContainText("Ejercicio 1 de 2");
+  await expect(previous).toBeDisabled();
+  await editor.fill("# Borrador del primer ejercicio");
+
+  await next.click();
+  await expect(stepper).toContainText("Ejercicio 2 de 2");
+  await expect(next).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Un valor que cambia" })).toBeVisible();
+
+  await page.goBack();
+  await expect(openExercises).toBeVisible();
+  await openExercises.click();
+  await expect(stepper).toContainText("Ejercicio 2 de 2");
+  await previous.click();
+  await expect(editor).toHaveText("# Borrador del primer ejercicio", { useInnerText: true });
+});
+
 test("a beginner progresses through fundamentals with real Python", async ({
   page,
 }) => {
@@ -41,6 +73,8 @@ test("a beginner progresses through fundamentals with real Python", async ({
   await expect(
     page.getByText("1 de 2 ejercicios completados", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Ejercicios (1/2)", exact: true })
+    .locator(".exercise-progress-ring")).toHaveCSS("--exercise-progress", "50%");
   // A new execution cannot reuse a variable from the previous solution.
   await page.getByLabel("Código Python").fill('print("Hola, Ada")');
   await page.getByRole("button", { name: "Ejecutar", exact: true }).click();
@@ -67,6 +101,8 @@ test("a beginner progresses through fundamentals with real Python", async ({
   await expect(page.getByLabel("Salida del programa")).toHaveText("21");
   await page.getByLabel("Código Python").fill("while True:\n    pass");
   await page.getByRole("button", { name: "Ejecutar", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Navegación entre ejercicios" })
+    .getByRole("button", { name: "Anterior" })).toBeDisabled();
   await page.getByRole("button", { name: "Detener ejecución" }).click();
   await expect(page.getByRole("status")).toContainText("Ejecución detenida");
   await expect(
