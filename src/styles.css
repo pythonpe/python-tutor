@@ -2204,7 +2204,7 @@ textarea:focus-visible {
   .exercise-stepper > span { grid-area: 1 / 1 / 2 / -1; }
 }
 
-.tutor-launcher { position: fixed; right: 24px; bottom: 24px; z-index: 20; min-height: 48px; padding: 12px 20px; border: 0; border-radius: 28px; background: #b91c1c; color: white; font-weight: 700; box-shadow: 0 8px 25px #17203340; cursor: pointer; }
+.tutor-launcher { position: fixed; right: 24px; bottom: 64px; z-index: 20; min-height: 48px; padding: 12px 20px; border: 0; border-radius: 28px; background: #b91c1c; color: white; font-weight: 700; box-shadow: 0 8px 25px #17203340; cursor: pointer; }
 .topic-tutor-dock { position: fixed; inset: 0 0 0 auto; width: min(440px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; box-shadow: 0 0 32px #17203333; overflow: hidden; }
 .topic-tutor-dock::backdrop { background: #17203366; }
 .topic-tutor-dock[open], .topic-tutor-dock .tutor-panel { display: flex; flex-direction: column; }
