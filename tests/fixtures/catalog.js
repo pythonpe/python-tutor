@@ -106,6 +106,16 @@ export async function enterCourse(
       .click();
 }
 export const test = base.extend({
+  welcomeSeen: [true, { option: true }],
+  storageState: async ({ baseURL, welcomeSeen }, use) => {
+    await use({
+      cookies: [],
+      origins: welcomeSeen ? [{
+        origin: new URL(baseURL).origin,
+        localStorage: [{ name: "python-tutor:welcome:v1", value: "seen" }],
+      }] : [],
+    });
+  },
   context: async ({ context }, use) => {
     await context.addInitScript(() => {
       const storeKey = "python-tutor:learner-store:v1";

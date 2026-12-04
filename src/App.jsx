@@ -37,6 +37,7 @@ import { Practice } from "./Practice.jsx";
 import { PersonalGenerator } from "./PersonalGenerator.jsx";
 import { personalRoutesEnabled } from "./personalCatalog.js";
 import { PracticeTutor } from "./PracticeTutor.jsx";
+import WelcomeTour from "./WelcomeTour.jsx";
 import { createPracticeRound } from "./practiceRound.js";
 import { loadPractice, savePractice } from "./practiceStorage.js";
 
@@ -183,6 +184,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
   const [confirmReset, setConfirmReset] = useState(false);
   const [workspaceVersion, setWorkspaceVersion] = useState(0);
   const resetButton = useRef(null);
+  const catalogTitle = useRef(null);
   const [resetError, setResetError] = useState("");
   const [resumeNotice, setResumeNotice] = useState("");
   useEffect(() => {
@@ -569,7 +571,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
           <main className="courses catalog-page">
             <header className="catalog-heading">
               <div className="eyebrow">TU PRÓXIMO PASO</div>
-              <h1>Cursos y rutas de aprendizaje</h1>
+              <h1 ref={catalogTitle} tabIndex={-1}>Cursos y rutas de aprendizaje</h1>
               <p className="page-subtitle">
                 Elige un objetivo y aprende a tu ritmo, practicando desde el
                 primer tema.
@@ -1023,6 +1025,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
           )}
         </section>
       </div>
+      <WelcomeTour catalogTitle={catalogTitle} />
       {settingsOpen && (
         <TutorSettings
           access={access}
