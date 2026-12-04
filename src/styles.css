@@ -1768,6 +1768,9 @@ textarea:focus-visible {
 .learning-data .progress-summary { justify-content: flex-start; flex-wrap: wrap; gap: 12px; }
 .learning-data .progress-summary p { margin-right: auto; }
 .learning-data .secondary { background: transparent; font-size: 11px; }
+@media (min-width: 601px) {
+  .main-shell:has(.tutor-launcher) .learning-data { padding-inline-end: 136px; }
+}
 .learning-notice { margin: 0; padding: 12px 28px; }
 @media (max-width: 600px) {
   .learning-breadcrumbs { padding: 12px 18px; gap: 6px 8px; }
