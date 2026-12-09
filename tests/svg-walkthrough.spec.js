@@ -88,6 +88,39 @@ test("the SVG player restores each scene, with optional code and output", async 
   await expect(player.locator('[data-part="start"]')).toBeVisible();
 });
 
+test("keeps the SVG controls in place as explanations and output change", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serveCatalog(context, withWalkthrough("svg-stable-controls", walkthrough => {
+    walkthrough.scenarios[0].steps.push({
+      explanation: "Esta explicación ocupa varias líneas para mostrar cómo cambia el tamaño del texto en una pantalla estrecha.",
+      line: 2,
+    });
+  }));
+  await page.goto("/");
+  await enterCourse(page);
+
+  const player = page.getByRole("region", { name: "Recorrido interactivo" });
+  const controls = player.getByRole("group", { name: "Controles del recorrido" });
+  const next = controls.getByRole("button", { name: "Siguiente" });
+  const counter = controls.getByLabel("Paso del recorrido");
+  const output = player.getByLabel("Salida del recorrido");
+  await next.scrollIntoViewIfNeeded();
+  const position = await controls.boundingBox();
+
+  await next.click();
+  await expect(output).toHaveText("25");
+  expect(await controls.boundingBox()).toEqual(position);
+
+  await next.click();
+  await expect(counter).toHaveText("3 / 3");
+  await expect(output).toBeHidden();
+  expect(await controls.boundingBox()).toEqual(position);
+
+  await controls.getByRole("button", { name: "Reiniciar" }).click();
+  await expect(counter).toHaveText("1 / 3");
+  expect(await controls.boundingBox()).toEqual(position);
+});
+
 test("rejects SVG markup and invalid targets and restores the last saved publication offline", async ({ page, context }) => {
   await serveCatalog(context, withWalkthrough("svg-valid"));
   await page.goto("/");

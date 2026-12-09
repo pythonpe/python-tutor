@@ -37,7 +37,7 @@ export default function SvgWalkthrough({ walkthrough, example, session }) {
   const [position, setPosition] = useState(session.walkthrough || { scenario: 0, step: 0 });
   const scenario = walkthrough.scenarios[position.scenario];
   const step = scenario.steps[position.step];
-  const { code, output, stepNumber, stepCount } = visibleWalkthrough(walkthrough, example, position);
+  const { code, stepNumber, stepCount } = visibleWalkthrough(walkthrough, example, position);
   const source = walkthrough.graphics[scenario.graphic];
   const graphic = useMemo(() => parseWalkthroughSvg(source).root, [source]);
 
@@ -74,13 +74,20 @@ export default function SvgWalkthrough({ walkthrough, example, session }) {
               </code></pre>
             )}
             <div className="svg-walkthrough-readout" aria-live="polite">
-              <p>{step.explanation}</p>
-              {output && (
-                <div className="walkthrough-output">
-                  <strong>Salida</strong>
-                  <pre aria-label="Salida del recorrido">{output}</pre>
-                </div>
-              )}
+              {scenario.steps.map(({ explanation, output }, index) => {
+                const active = index === position.step;
+                return (
+                  <div key={index} aria-hidden={active ? undefined : true}>
+                    <p>{explanation}</p>
+                    {output && (
+                      <div className="walkthrough-output">
+                        <strong>Salida</strong>
+                        <pre aria-label={active ? "Salida del recorrido" : undefined}>{output}</pre>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

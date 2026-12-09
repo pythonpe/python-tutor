@@ -2315,6 +2315,10 @@ textarea:focus-visible {
 .svg-walkthrough-code { margin: 0; min-width: 0; }
 .svg-walkthrough-code [aria-current="step"] { background: #3b2e42; box-shadow: inset 3px 0 #fda4af; }
 .svg-walkthrough-code + .svg-walkthrough-readout { margin-block-start: .75rem; }
+/* Let the tallest step set the readout height at the current width. */
+.svg-walkthrough-readout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.svg-walkthrough-readout > div { grid-area: 1 / 1; }
+.svg-walkthrough-readout > [aria-hidden="true"] { visibility: hidden; }
 .svg-walkthrough-readout p { margin-bottom: 0; }
 .svg-walkthrough-readout .walkthrough-output { margin-top: .6rem; }
 @container (max-width: 39rem) { .svg-walkthrough-scene.has-code { grid-template-columns: minmax(0, 1fr); } }
