@@ -80,7 +80,8 @@ export function buildRequest({ capture, message, model, history = [] }) {
   const maxTokens =
     Number.isFinite(max) && max > 0 ? Math.min(2048, max) : 2048;
   const margin = Math.max(1024, Math.ceil(model.context_length * 0.1));
-  const inputLimit = Math.min(16000, model.context_length - maxTokens - margin);
+  const inputCapacity = model.input_token_limit ?? (model.context_length - maxTokens);
+  const inputLimit = Math.min(16000, inputCapacity - margin);
   const current = {
     role: "user",
     content: JSON.stringify({ message, capture }),

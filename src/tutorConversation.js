@@ -6,31 +6,32 @@ import {
   requestHistory,
   historyConflict,
 } from "./tutorHistory.js";
-import { streamTutor } from "./openRouterTutor.js";
+import { providerName, streamTutor } from "./tutorProviders.js";
 
 const sameExchange = (item, scope) =>
   item.id === scope.id &&
   item.courseId === scope.courseId &&
   item.topicId === scope.topicId;
 
-const recovery = {
-  key: "OpenRouter rechazó la clave. Corrígela en Configuración del tutor.",
+const recovery = (name) => ({
+  key: `${name} rechazó la clave. Corrígela en Configuración del tutor.`,
   balance:
-    "OpenRouter indica saldo insuficiente. Revisa tu saldo y facturación en OpenRouter antes de reintentar.",
+    `${name} indica saldo insuficiente. Revisa tu saldo y facturación en ${name} antes de reintentar.`,
   model:
     "El modelo ya no está disponible o no es compatible. Selecciona otro modelo explícitamente en Configuración del tutor.",
   context:
-    "OpenRouter rechazó la capacidad de contexto pese a la estimación. No se recortó ni reenvió nada. Reduce el mensaje o borrador en un mensaje nuevo, o selecciona un modelo con mayor ventana.",
-  rate: "OpenRouter alcanzó el límite de solicitudes. Espera y reintenta explícitamente.",
+    `${name} rechazó la capacidad de contexto pese a la estimación. No se recortó ni reenvió nada. Reduce el mensaje o borrador en un mensaje nuevo, o selecciona un modelo con mayor ventana.`,
+  rate: `${name} alcanzó el límite de solicitudes. Espera y reintenta explícitamente.`,
+  safety: "Gemini detuvo la respuesta por sus filtros de seguridad.",
   timeout:
     "Se alcanzó el límite temporal de la respuesta. Puedes reintentar explícitamente.",
   service:
-    "El servicio de OpenRouter no está disponible. Puedes reintentar explícitamente en unos momentos.",
+    `El servicio de ${name} no está disponible. Puedes reintentar explícitamente en unos momentos.`,
   network:
     "Se perdió la conexión de red. Revisa tu conexión y reintenta explícitamente.",
   rejected:
     "El servicio rechazó la solicitud. Revisa el acceso y el modelo en Configuración del tutor antes de reintentar.",
-};
+});
 
 export function createConversationService() {
   let state = { ...loadHistory(), active: null, notice: "", recoveredExchanges: [] };
@@ -239,7 +240,8 @@ export function createConversationService() {
         });
     } catch (error) {
       if (valid()) {
-        const explanation = recovery[error.kind] || recovery.service;
+        const messages = recovery(providerName(config.provider));
+        const explanation = messages[error.kind] || messages.service;
         update(scope, {
           status: "incomplete",
           error: `Respuesta incompleta: ${explanation}`,

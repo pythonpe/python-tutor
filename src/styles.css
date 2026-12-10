@@ -1860,10 +1860,51 @@ textarea:focus-visible {
 .tutor-answer blockquote p { margin: 0; }
 .tutor-answer :not(pre) > code { background: #f1f5f9; border-radius: 4px; padding: 2px 5px; color: #be123c; font-size: 11px; }
 .tutor-answer a { color: #b91c1c; text-decoration: underline; }
-.markdown-table { overflow-x: auto; margin: 14px 0; }
-.markdown-table table { border-collapse: collapse; font-size: 12px; width: 100%; }
-.markdown-table th, .markdown-table td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
-.markdown-table th { background: #f8fafc; }
+.markdown-table {
+  max-width: 100%;
+  margin: 16px 0;
+  overflow-x: auto;
+  border: 1px solid #dbe3ed;
+  border-radius: 9px;
+  background: #fff;
+}
+.markdown-table:focus-visible {
+  outline: 2px solid #be123c;
+  outline-offset: 2px;
+}
+.markdown-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .92em;
+  line-height: 1.5;
+  overflow-wrap: normal;
+}
+.markdown-table table:has(thead th:nth-child(4)) {
+  min-width: 33rem;
+}
+.markdown-table :not(pre) > code {
+  white-space: nowrap;
+}
+.markdown-table th,
+.markdown-table td {
+  min-inline-size: 7ch;
+  padding: 9px 12px;
+  text-align: start;
+}
+.markdown-table th {
+  border-bottom: 1px solid #dbe3ed;
+  background: #eef3f8;
+  color: #24334a;
+}
+.markdown-table td {
+  vertical-align: top;
+}
+.markdown-table tbody tr + tr {
+  border-top: 1px solid #e2e8f0;
+}
+.markdown-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
 .tutor-code { margin: 16px 0; border: 1px solid #e2e8f0; border-radius: 9px; overflow: hidden; }
 .tutor-code-toolbar { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 8px 10px; font-size: 10px; color: #64748b; }
 .tutor-code-toolbar .secondary { padding: 5px 8px; font-size: 10px; }

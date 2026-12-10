@@ -5,7 +5,13 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { TutorMarkdown } from "./TutorMarkdown.jsx";
-import { checkAccess, modelIncompatibility } from "./openRouterAccess.js";
+import { modelIncompatibility } from "./openRouterAccess.js";
+import {
+  checkTutorAccess,
+  gemini,
+  openRouter,
+  providerName,
+} from "./tutorProviders.js";
 
 function CaptureDetails({ text, onCopy }) {
   const [open, setOpen] = useState(false);
@@ -136,12 +142,12 @@ export function TutorPanel({
         {checking ? (
           <p>Comprobando acceso…</p>
         ) : ready ? (
-          <p>Acceso listo · {access.config.model.name}</p>
+          <p>Acceso listo · {access.config.model.name}{access.config.provider === gemini && " · Gemini"}</p>
         ) : (
           <>
             <p>
               {access.message ||
-                "Configura una clave validada de OpenRouter y selecciona un modelo compatible para habilitar el tutor. Puedes seguir leyendo y practicando sin configurar acceso."}
+                "Configura una clave validada y selecciona un modelo compatible para habilitar el tutor. Puedes seguir leyendo y practicando sin configurar acceso."}
             </p>
             <button className="primary" onClick={onConfigure}>
               Configurar tutor
@@ -260,12 +266,14 @@ export function TutorPanel({
 export function TutorSettings({ access, onClose, onSaved }) {
   const dialog = useRef(null);
   const abort = useRef(null);
+  const activeProvider = access.config?.provider ?? openRouter;
+  const [provider, setProvider] = useState(activeProvider);
   const [key, setKey] = useState(access.config?.key || "");
   const [selected, setSelected] = useState(access.config?.model || null);
   const [models, setModels] = useState([]);
   const [acknowledgedModelIssue, setAcknowledgedModelIssue] = useState(null);
   const needsModelSelection =
-    access.status === "model" && acknowledgedModelIssue !== access.message;
+    provider === activeProvider && access.status === "model" && acknowledgedModelIssue !== access.message;
   const [validatedKey, setValidatedKey] = useState("");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -282,6 +290,24 @@ export function TutorSettings({ access, onClose, onSaved }) {
     };
   }, []);
 
+  function clearValidation() {
+    setValidatedKey("");
+    setModels([]);
+    setStorageFailed(false);
+    setPending(null);
+    setError("");
+  }
+
+  function selectProvider(next) {
+    if (next === provider) return;
+    setProvider(next);
+    setKey(next === activeProvider ? access.config?.key || "" : "");
+    setSelected(next === activeProvider ? access.config?.model || null : null);
+    setSearch("");
+    setAcknowledgedModelIssue(null);
+    clearValidation();
+  }
+
   async function validate(saving = false) {
     const controller = new AbortController();
     abort.current?.abort();
@@ -291,7 +317,7 @@ export function TutorSettings({ access, onClose, onSaved }) {
     setStorageFailed(false);
     setPending(null);
     try {
-      const catalog = await checkAccess(key.trim(), controller.signal);
+      const catalog = await checkTutorAccess(provider, key.trim(), controller.signal);
       if (controller.signal.aborted) return;
       setModels(catalog);
       setValidatedKey(key.trim());
@@ -306,7 +332,11 @@ export function TutorSettings({ access, onClose, onSaved }) {
         return;
       }
       if (saving && checked) {
-        const next = { key: key.trim(), model: checked };
+        const next = {
+          key: key.trim(),
+          model: checked,
+          ...(provider === gemini && { provider }),
+        };
         if (access.save(next)) onSaved();
         else {
           setPending(next);
@@ -333,7 +363,7 @@ export function TutorSettings({ access, onClose, onSaved }) {
         if (event.key !== "Tab") return;
         const controls = [
           ...dialog.current.querySelectorAll(
-            'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
+            'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
           ),
         ].filter((element) => element.getClientRects().length);
         const first = controls[0];
@@ -356,9 +386,17 @@ export function TutorSettings({ access, onClose, onSaved }) {
         son cambios pendientes hasta guardar.
       </p>
       <div className="provider-options" aria-label="Proveedor">
-        <button className="secondary" aria-pressed="true">
-          OpenRouter
-        </button>
+        {[openRouter, gemini].map((option) => (
+          <button
+            key={option}
+            className="secondary"
+            aria-pressed={provider === option}
+            disabled={busy}
+            onClick={() => selectProvider(option)}
+          >
+            {providerName(option)}
+          </button>
+        ))}
         {["OpenAI", "Anthropic", "Modelos locales"].map((name) => (
           <button key={name} className="secondary" disabled>
             {name}
@@ -366,7 +404,7 @@ export function TutorSettings({ access, onClose, onSaved }) {
         ))}
       </div>
       <label>
-        Clave de OpenRouter
+        Clave de {provider === gemini ? "Google AI Studio" : "OpenRouter"}
         <input
           type="password"
           autoComplete="off"
@@ -374,17 +412,25 @@ export function TutorSettings({ access, onClose, onSaved }) {
           disabled={busy}
           onChange={(event) => {
             setKey(event.target.value);
-            setValidatedKey("");
-            setModels([]);
-            setStorageFailed(false);
-            setPending(null);
-            setError("");
+            clearValidation();
           }}
         />
       </label>
+      {provider === gemini && (
+        <p>
+          <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noreferrer">
+            Obtener clave de Google AI Studio
+          </a>
+          {" · "}El consumo corresponde a tu proyecto de Google. Cuando envías una
+          consulta, Gemini recibe el mensaje y el contexto del ejercicio.
+          {" "}<a href="https://aistudio.google.com/docs/terms" target="_blank" rel="noreferrer">
+            Términos de Gemini
+          </a>
+        </p>
+      )}
       <p>
-        Tu clave se guarda en este navegador, independiente del progreso. Evita
-        guardarla en un dispositivo compartido.
+        Tu clave se guarda en este navegador, independiente del progreso.
+        Evita guardarla en un dispositivo compartido.
       </p>
       <button
         className="secondary"
@@ -502,14 +548,14 @@ export function TutorSettings({ access, onClose, onSaved }) {
         </div>
       )}
       <footer>
-        {(access.config?.key || access.keyRemovalFailed) && (
+        {provider === activeProvider && (access.config?.key || access.keyRemovalFailed) && (
           <button
             className="secondary"
             disabled={busy}
             onClick={() => {
               if (
                 !window.confirm(
-                  "¿Eliminar la clave de OpenRouter de este navegador? Se interrumpirá la respuesta activa y se bloquearán los envíos. Se conservan el modelo seleccionado y las conversaciones.",
+                  `¿Eliminar la clave de ${providerName(provider)} de este navegador? Se interrumpirá la respuesta activa y se bloquearán los envíos. Se conservan el modelo seleccionado y las conversaciones.`,
                 )
               )
                 return;

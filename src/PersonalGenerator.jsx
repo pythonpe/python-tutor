@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { incorporateOriginalPath } from "./personalCatalog.js";
 import { originalLocalId } from "./identity.js";
 import { streamTutor } from "./openRouterTutor.js";
+import { gemini } from "./tutorProviders.js";
 import { learnerGet, learnerRemove, learnerSet, learnerTransaction } from "./learnerStore.js";
 
 const draftKey = "python-tutor:personal-generator:draft:v1";
@@ -128,6 +129,7 @@ export function PersonalGenerator({ onClose, onIncorporated, onConfigure, access
     });
   }
   async function send(nextMessages) {
+    if (access.config?.provider === gemini) { setError("Selecciona OpenRouter en Configuración para usar el generador de rutas."); return; }
     if (access.status !== "ready") { setError("Configura un modelo compatible antes de continuar."); return; }
     if (transientRetries >= 3 || retryAt > Date.now()) { setError("La llamada está pausada por errores transitorios."); return; }
     if (consumption.pending || consumption.calls >= budgets.calls || consumption.tokens + (access.config?.model?.context_length || 1024) > budgets.tokens) { setError("No se puede iniciar otra llamada: revisa el consumo y el presupuesto."); return; }
@@ -205,6 +207,7 @@ export function PersonalGenerator({ onClose, onIncorporated, onConfigure, access
     if (transientRetries >= 3 || retryAt > Date.now()) { setError("La llamada está pausada por errores transitorios; respeta el tiempo de espera o pide cambios."); return; }
     if (attempts >= 3) { setError("Se alcanzó el límite de reparaciones del esquema. Pide cambios para empezar una propuesta nueva."); return; }
     if (Object.values(budgets).some(value => !Number.isSafeInteger(value) || value <= 0) || consumption.pending || consumption.calls >= budgets.calls || consumption.tokens + (access.config?.model?.context_length || 1024) > budgets.tokens) { setError("No se puede iniciar otra llamada: revisa el consumo y el presupuesto."); return; }
+    if (access.config?.provider === gemini) { setError("Selecciona OpenRouter en Configuración para usar el generador de rutas."); return; }
     if (access.status !== "ready") { setError("Configura un modelo compatible antes de continuar. No se sustituirá automáticamente."); return; }
     const controller = new AbortController();
     active.current = controller;
@@ -367,7 +370,7 @@ export function PersonalGenerator({ onClose, onIncorporated, onConfigure, access
     <ol className="generator-conversation" aria-label="Conversación del generador">{messages.map((item, index) => <li key={index}><strong>{item.role === "human" ? "Tú" : "Generador"}</strong><p>{item.text}</p></li>)}</ol>
     {reviewing && <>
       {busy && <p role="status">Esperando respuesta…</p>}
-      {access.status !== "ready" && <button onClick={onConfigure}>Configurar OpenRouter</button>}
+      {(access.status !== "ready" || access.config?.provider === gemini) && <button onClick={onConfigure}>Configurar OpenRouter</button>}
       {access.config?.key && <form onSubmit={reply}>
         <label>Mensaje al generador<textarea aria-label="Mensaje al generador" value={message} onChange={event => setMessage(event.target.value)} /></label>
         <button disabled={busy || approval || !!proposal || consumption.pending || transientRetries >= 3 || retryAt > now || !message.trim()}>Enviar mensaje</button>

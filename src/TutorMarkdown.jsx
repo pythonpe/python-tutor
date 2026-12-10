@@ -1,6 +1,7 @@
 import React from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { MarkdownTable } from "./MarkdownTable.jsx";
 
 function CodeBlock({ children, onCopy }) {
   const code = React.isValidElement(children) ? String(children.props.children ?? "") : String(children ?? "");
@@ -12,6 +13,6 @@ export function TutorMarkdown({ text, onCopy }) {
   return <div className="tutor-answer"><Markdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={["img"]} components={{
     pre: ({ children }) => <CodeBlock onCopy={onCopy}>{children}</CodeBlock>,
     a: ({ children, href }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
-    table: ({ children }) => <div className="markdown-table"><table>{children}</table></div>,
+    table: MarkdownTable,
   }}>{text}</Markdown></div>;
 }

@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import SvgWalkthrough from './SvgWalkthrough.jsx';
 import DecisionWalkthrough from './DecisionWalkthrough.jsx';
 import { LessonCode } from './LessonCode.jsx';
+import { MarkdownTable } from './MarkdownTable.jsx';
 import { lessonOccurrences } from './lesson-walkthroughs.js';
 
 const labels = {NOTE:'Nota', TIP:'Consejo', IMPORTANT:'Importante', WARNING:'Advertencia', CAUTION:'Precaución'};
@@ -47,7 +48,7 @@ export default function LessonMarkdown({lesson, session}) {
     };
   }
   session.lessonWalkthroughs ||= {};
-  return <Markdown remarkPlugins={[remarkGfm, walkthroughPlugin]} skipHtml disallowedElements={['img']} components={{pre: MarkdownCodeBlock, 'lesson-walkthrough': ({index}) => {
+  return <Markdown remarkPlugins={[remarkGfm, walkthroughPlugin]} skipHtml disallowedElements={['img']} components={{pre: MarkdownCodeBlock, table: MarkdownTable, 'lesson-walkthrough': ({index}) => {
     const item = walkthroughs[Number(index)];
     const key = `${lesson.id}:${index}`;
     session.lessonWalkthroughs[key] ||= {};

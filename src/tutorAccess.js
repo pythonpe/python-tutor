@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AccessError,
-  checkAccess,
   modelIncompatibility,
 } from "./openRouterAccess.js";
+import { checkTutorAccess, gemini, openRouter } from "./tutorProviders.js";
 
 const storageKey = "python-tutor-access-v1";
 function loadAccess() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (typeof saved?.key === "string" && typeof saved?.model?.id === "string")
+    const supported = saved?.provider === undefined ||
+      saved.provider === openRouter ||
+      saved.provider === gemini;
+    if (supported && typeof saved?.key === "string" && typeof saved?.model?.id === "string")
       return saved;
   } catch {
     /* An unavailable or malformed store cannot grant access. */
@@ -36,7 +39,7 @@ export function useTutorAccess({ beforeApply } = {}) {
     setStatus("checking");
     setMessage("");
     try {
-      const models = await checkAccess(config.key, controller.signal);
+      const models = await checkTutorAccess(config.provider, config.key, controller.signal);
       if (version !== checkVersion.current) return;
       const model = models.find((item) => item.id === config.model.id);
       if (!model || modelIncompatibility(model))
@@ -99,7 +102,7 @@ export function useTutorAccess({ beforeApply } = {}) {
       beforeApply?.();
       ++checkVersion.current;
       activeCheck.current?.abort();
-      const next = { key: "", model: config.model };
+      const next = { ...config, key: "" };
       setConfig(next);
       setStatus("missing");
       setSessionOnly(false);
