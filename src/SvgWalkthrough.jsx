@@ -9,7 +9,7 @@ const svgProps = {
   "text-anchor": "textAnchor",
 };
 
-function renderNode(node, step, key, imageLabel) {
+function renderNode(node, step, stepNumber, key, imageLabel) {
   if (typeof node === "string") return node;
   const props = { key };
   for (const [name, value] of Object.entries(node.props)) {
@@ -28,9 +28,13 @@ function renderNode(node, step, key, imageLabel) {
       props["aria-hidden"] = true;
     }
     if (step.highlight?.includes(part)) props["data-walkthrough-highlight"] = "";
-    if (step.animate?.includes(part)) props["data-walkthrough-animate"] = "";
+    if (step.animate?.includes(part)) {
+      props["data-walkthrough-animate"] = "";
+      // Restart the CSS animation without remounting the entire diagram.
+      props.key = `${key}:${stepNumber}`;
+    }
   }
-  return createElement(node.name, props, node.children.map((child, index) => renderNode(child, step, index)));
+  return createElement(node.name, props, node.children.map((child, index) => renderNode(child, step, stepNumber, index)));
 }
 
 export default function SvgWalkthrough({ walkthrough, example, session }) {
@@ -61,7 +65,7 @@ export default function SvgWalkthrough({ walkthrough, example, session }) {
         )}
         <div className={code ? "svg-walkthrough-scene has-code" : "svg-walkthrough-scene"}>
           <div className="svg-walkthrough-graphic">
-            {renderNode(graphic, step, `${scenario.id}:${stepNumber}`, scenario.label)}
+            {renderNode(graphic, step, stepNumber, scenario.id, scenario.label)}
           </div>
           <div className="svg-walkthrough-details">
             {code && (

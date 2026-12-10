@@ -104,12 +104,14 @@ test("keeps the SVG controls in place as explanations and output change", async 
   const next = controls.getByRole("button", { name: "Siguiente" });
   const counter = controls.getByLabel("Paso del recorrido");
   const output = player.getByLabel("Salida del recorrido");
+  const diagram = await player.getByRole("img", { name: "Dos bloques" }).elementHandle();
   await next.scrollIntoViewIfNeeded();
   const position = await controls.boundingBox();
 
   await next.click();
   await expect(output).toHaveText("25");
   expect(await controls.boundingBox()).toEqual(position);
+  expect(await diagram.evaluate(node => node.isConnected)).toBe(true);
 
   await next.click();
   await expect(counter).toHaveText("3 / 3");
