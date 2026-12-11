@@ -1,8 +1,10 @@
 import { lessonOccurrences } from './lesson-walkthroughs.js';
 import { validateWalkthrough } from "./walkthrough.js";
 import { validateSvgIcon } from "./svgIcon.js";
-// One predetermined public source; publishing and operating it are external to this app.
-export const catalogBaseUrl = "https://contenido-tutor.python.pe/";
+// Production uses the Python Perú content origin; Docker preview can opt into the local mount.
+export const catalogBaseUrl = import.meta.env.VITE_LOCAL_CATALOG === "true"
+  ? new URL("/preview-content/", window.location.origin).href
+  : "https://contenido-tutor.python.pe/";
 
 function requireValue(condition, reason) {
   if (!condition) throw new Error(`Catálogo inválido: ${reason}.`);

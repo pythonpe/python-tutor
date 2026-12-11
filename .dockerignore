@@ -1,0 +1,15 @@
+node_modules
+dist
+test-results
+playwright-report
+.git
+.github
+.agents
+mockups
+personal-executor
+docs
+public/runtime
+public/runtime-ios
+Dockerfile
+.dockerignore
+*.md
