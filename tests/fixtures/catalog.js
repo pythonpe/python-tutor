@@ -58,6 +58,15 @@ export function updateCourse(value, id, change) {
     .update(value.files[record.file])
     .digest("hex");
 }
+
+export async function seedLegacyCatalogBackup(page) {
+  const { catalog, files } = publication("legacy-backup");
+  const courseFiles = Object.fromEntries(catalog.courses.map(({ id, file }) => [id, files[file]]));
+  const backup = JSON.stringify({ catalog, courseFiles });
+  await page.evaluate(value => localStorage.setItem("python-tutor:catalog:v1", value), backup);
+  return backup;
+}
+
 export async function serveCatalog(context, value = publication()) {
   await context.route(`${sourceBase}**`, async (route) => {
     const file = route.request().url().slice(sourceBase.length);

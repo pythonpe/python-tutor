@@ -1,0 +1,59 @@
+[
+  {
+    "id": "contar-tres",
+    "type": "code",
+    "title": "Cuenta hasta tres",
+    "prompt": "Usa for y range() para mostrar 1, 2 y 3, cada uno en una línea.",
+    "starter": "for numero in range(1, 2):\n    print(numero)",
+    "hints": [
+      "range(inicio, fin) no incluye fin. El valor final debe estar después de 3.",
+      "Recorre range(1, 4) y muestra numero dentro del for con cuatro espacios de sangría."
+    ],
+    "check": "_output == \"1\\n2\\n3\"",
+    "success": "Repetiste una instrucción para cada número de la secuencia.",
+    "retry": "La salida debe tener tres líneas: 1, 2 y 3. Revisa el límite final de range()."
+  },
+  {
+    "id": "sumar-cuatro",
+    "type": "code",
+    "title": "Suma paso a paso",
+    "prompt": "Empieza con total = 0 y numero = 1. Usa while para sumar los números del 1 al 4 en total. Aumenta numero en cada vuelta y al terminar muestra total: 10.",
+    "starter": "total = 0\nnumero = 1\n# Acumula los números con while\nprint(total)",
+    "hints": [
+      "Repite mientras numero <= 4. Dentro del bucle suma numero a total y aumenta numero en 1.",
+      "Usa while numero <= 4: con total = total + numero y numero = numero + 1 dentro. Deja print(total) fuera del bucle."
+    ],
+    "check": "total == 10 and numero == 5 and _output == \"10\"",
+    "success": "Acumulaste valores y terminaste el bucle al cambiar su condición.",
+    "retry": "Al terminar, total debe ser 10, numero debe ser 5 y la salida debe mostrar solo 10."
+  },
+  {
+    "id": "rango-fin",
+    "type": "choice",
+    "title": "Leer un rango",
+    "prompt": "¿Qué valores recorre for numero in range(1, 4)?",
+    "code": "for numero in range(1, 4):\n    print(numero)",
+    "hints": [
+      "range() incluye el inicio, pero no su límite final.",
+      "El 4 indica dónde se detiene el recorrido; no aparece en la salida."
+    ],
+    "options": [
+      {
+        "id": "uno-dos-tres",
+        "text": "1, 2 y 3"
+      },
+      {
+        "id": "uno-dos-tres-cuatro",
+        "text": "1, 2, 3 y 4",
+        "retry": "El límite final de range() queda fuera del recorrido."
+      },
+      {
+        "id": "cero-uno-dos-tres",
+        "text": "0, 1, 2 y 3"
+      }
+    ],
+    "answerId": "uno-dos-tres",
+    "retry": "Recuerda que range(1, 4) comienza en 1 y excluye el 4.",
+    "explanation": "range(1, 4) produce 1, 2 y 3: incluye el inicio y excluye el límite final."
+  }
+]

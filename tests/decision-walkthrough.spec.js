@@ -96,15 +96,14 @@ for (const [name, mutate] of [
  ['duplicate element', w => { w.elements[1].id = 'condition'; }],
  ['unknown element', w => { w.scenarios[0].steps[0].element = 'missing'; }],
  ['invalid line', w => { w.scenarios[0].steps[0].line = 100; }],
-]) test(`invalid ${name} preserves the saved publication`, async ({page,context}) => {
+]) test(`invalid ${name} blocks the invalid publication`, async ({page,context}) => {
  await page.goto('/');
  await expect(page.getByRole('button',{name:'Explorar Primeros pasos con Python'})).toBeVisible();
- const old = await page.evaluate(() => localStorage.getItem('python-tutor:catalog:v1'));
  const next=publication('invalid-decision');
  updateCourse(next,'python-fundamentos',course=>{course.topics[0].walkthrough=structuredClone(walkthrough); mutate(course.topics[0].walkthrough);});
  await serveCatalog(context,next); await page.reload();
- await expect(page.getByRole('alert')).toContainText('No se pudo actualizar el catálogo');
- expect(await page.evaluate(() => localStorage.getItem('python-tutor:catalog:v1'))).toBe(old);
+ await expect(page.getByRole('alert')).toContainText(/No se pudo cargar el catálogo.*recorrido inválido/i);
+ await expect(page.getByRole('button',{name:/Explorar/})).toHaveCount(0);
 });
 
 test('mobile stacks the decision diagram and code', async ({page,context}) => {

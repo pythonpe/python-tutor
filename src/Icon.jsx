@@ -3,7 +3,8 @@ import React from "react";
 export function Icon({ name, ...props }) {
   const paths = {
     book: "M4 4h6a3 3 0 0 1 3 2v15a4 4 0 0 0-3-2H4z M13 6a3 3 0 0 1 3-2h5v15h-5a4 4 0 0 0-3 2",
-    grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    route: "M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z M21 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z M8 17h8a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h8",
+    settings: "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9 M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z M17 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z M12 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
     code: "m8 7-5 5 5 5 m8-10 5 5-5 5 m-3-14-2 18",
     arrow: "M5 12h14 m-6-6 6 6-6 6",
     copy: "M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2 M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",

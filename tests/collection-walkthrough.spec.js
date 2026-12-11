@@ -28,11 +28,10 @@ for (const width of [390, 1280]) test(`collection follows the example at ${width
  await diagram.getByRole('button',{name:'titulo: Python'}).click();
  await expect(page.getByLabel('Salida del recorrido')).toHaveText('rojo\nPython');
 });
-for (const [name, mutate] of [['empty group',w=>w.groups[0].elements=[]],['duplicate element',w=>w.groups[1].elements[0].id='rojo'],['unknown reference',w=>w.steps[0].element='missing'],['invalid line',w=>w.steps[0].line=999],['invalid introduction',w=>w.groups[0].elements[2].introducedAt=999],['reference before introduction',w=>w.steps[0].element='verde']]) test(`invalid collection ${name} preserves the saved publication`, async ({page,context}) => {
+for (const [name, mutate] of [['empty group',w=>w.groups[0].elements=[]],['duplicate element',w=>w.groups[1].elements[0].id='rojo'],['unknown reference',w=>w.steps[0].element='missing'],['invalid line',w=>w.steps[0].line=999],['invalid introduction',w=>w.groups[0].elements[2].introducedAt=999],['reference before introduction',w=>w.steps[0].element='verde']]) test(`invalid collection ${name} blocks the invalid publication`, async ({page,context}) => {
  await page.goto('/'); await expect(page.getByRole('button',{name:'Explorar Primeros pasos con Python'})).toBeVisible();
- const old=await page.evaluate(()=>localStorage.getItem('python-tutor:catalog:v1'));
  const next=publication('invalid-collection'); updateCourse(next,'python-fundamentos',course=>{course.topics[0].walkthrough=structuredClone(collection);mutate(course.topics[0].walkthrough);});
  await serveCatalog(context,next); await page.reload();
- await expect(page.getByRole('alert')).toContainText('No se pudo actualizar el catálogo');
- expect(await page.evaluate(()=>localStorage.getItem('python-tutor:catalog:v1'))).toBe(old);
+ await expect(page.getByRole('alert')).toContainText(/No se pudo cargar el catálogo.*recorrido inválido/i);
+ await expect(page.getByRole('button',{name:/Explorar/})).toHaveCount(0);
 });

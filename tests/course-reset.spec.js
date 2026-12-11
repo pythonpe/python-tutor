@@ -1,4 +1,4 @@
-import { test, expect, enterCourse } from './fixtures/catalog.js';
+import { test, expect, enterCourse, seedLegacyCatalogBackup } from './fixtures/catalog.js';
 test.use({ actionTimeout: 8000 });
 
 test('course reset forgets position and shares its empty state across paths', async ({ page }) => {
@@ -45,7 +45,7 @@ async function reset(page, global = false) {
   await page.getByRole('button', { name: 'Sí, reiniciar', exact: true }).click();
 }
 
-test('course reset removes retired approvals, assessment, history and recovery copies while preserving other courses and catalog/access', async ({ page }) => {
+test('course reset removes retired approvals, assessment, history and recovery copies while preserving other courses, the legacy backup and access', async ({ page }) => {
   const { setup } = await import('./fixtures/tutor.js');
   const requests = await setup(page, undefined, 'Respuesta completa');
   await approve(page);
@@ -65,6 +65,7 @@ test('course reset removes retired approvals, assessment, history and recovery c
   await page.reload();
   await expect(page.getByRole('alert').filter({ hasText: /recuperación parcial/ })).toBeVisible();
   await enterCourse(page);
+  await seedLegacyCatalogBackup(page);
   const kept = await page.evaluate(() => Object.fromEntries(window.__learnerTest.entries().filter(([key]) => key.includes('python-practica') || key === 'python-tutor:catalog:v1' || (!key.includes('course-') && !key.includes('recovery:')))));
   await reset(page);
   await expect(page.getByRole('button', { name: 'Comenzar curso', exact: true })).toBeVisible();
@@ -82,7 +83,7 @@ test('course reset removes retired approvals, assessment, history and recovery c
   await expect(page.getByText('Conversación de otro curso', { exact: true })).toBeVisible();
 });
 
-test('global reset includes courses retired from the catalog and their recovery copies, preserving downloaded catalog and settings', async ({ page, context }) => {
+test('global reset includes courses retired from the catalog and their recovery copies, preserving the legacy backup and settings', async ({ page, context }) => {
   const { setup } = await import('./fixtures/tutor.js');
   const { publication, serveCatalog } = await import('./fixtures/catalog.js');
   const requests = await setup(page, undefined, 'Respuesta completa');
@@ -107,6 +108,7 @@ test('global reset includes courses retired from the catalog and their recovery 
   await serveCatalog(context, retired);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Cursos y rutas de aprendizaje', exact: true })).toBeVisible();
+  await seedLegacyCatalogBackup(page);
   const kept = await page.evaluate(() => Object.fromEntries(window.__learnerTest.entries().filter(([key]) => key === 'python-tutor:catalog:v1' || (!key.includes('course-') && !key.includes('recovery:')))));
   await page.getByRole('button', { name: 'Reiniciar todo el aprendizaje', exact: true }).click();
   const confirmation = page.getByRole('group', { name: 'Confirmar reinicio' });

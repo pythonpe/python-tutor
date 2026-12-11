@@ -115,18 +115,33 @@ test('recupera progreso y evaluación creados antes de la migración', async ({p
   await expect(page.getByRole('heading',{name:'Tu resultado: 6 de 6'})).toBeVisible();
 });
 
-for (const mode of ['matching', 'matching-changed', 'none', 'different']) test(`conserva una ronda anterior: ${mode}`,  async ({page, context}) => {
+for (const mode of ['matching', 'matching-changed', 'none', 'different', 'damaged-source', 'missing-source', 'invalid-index', 'damaged-icon']) test(`conserva una ronda anterior: ${mode}`,  async ({page, context}) => {
   const {publication, serveCatalog} = await import('./fixtures/catalog.js');
   const old = publication('old-revision');
+  const firstRecord = old.catalog.courses[0];
+  const firstCourse = JSON.parse(old.files[firstRecord.file]);
+  firstCourse.description = 'Aprende Python a tu ritmo. 🐍';
+  old.files[firstRecord.file] = JSON.stringify(firstCourse, null, 2) + '\n';
+  firstRecord.sha256 = createHash('sha256').update(old.files[firstRecord.file]).digest('hex');
   const courses = old.catalog.courses.map(record => JSON.parse(old.files[record.file]));
-  const backup = {catalog:old.catalog,courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
-  if (mode !== 'none') await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), mode === 'different' ? {...backup,catalog:{...backup.catalog,revision:'other-revision'}} : backup);
+  const backup = {catalog:structuredClone(old.catalog), courseFiles:Object.fromEntries(old.catalog.courses.map(r=>[r.id,old.files[r.file]]))};
+  if (mode === 'different') backup.catalog.revision = 'other-revision';
+  if (mode === 'damaged-source') backup.courseFiles[firstRecord.id] += ' ';
+  if (mode === 'missing-source') delete backup.courseFiles[firstRecord.id];
+  if (mode === 'invalid-index') backup.catalog.schemaVersion = 100;
+  if (mode === 'matching' || mode === 'damaged-icon') {
+    const file = 'icons/migration.svg';
+    const source = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+    backup.catalog.learningPaths[0].icon = { file, sha256: createHash('sha256').update(source).digest('hex') };
+    backup.iconFiles = { [file]: mode === 'damaged-icon' ? source.replace('width="10"', 'width="9"') : source };
+  }
+  if (mode !== 'none') await page.addInitScript(backup => localStorage.setItem('python-tutor:catalog:v1', JSON.stringify(backup)), backup);
   await serveCatalog(context,old);
   await page.goto('/');
   await page.getByRole('button',{name:'Práctica',exact:true}).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2'])).not.toBeNull();
-  let before = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
-  if (mode !== 'matching') {
+  const before = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('python-tutor:learner-store:v1') || '{}').records?.['python-tutor:practice:v2']));
+  if (mode === 'matching-changed') {
     before.entries[0].snapshot.topic.explanation = []; before.entries[0].snapshot.topic.example = ''; before.entries[0].snapshot.topic.lessons = [{id:'old',markdown:'# Antigua'}];
     await page.evaluate(value => window.__learnerTest.setItem('python-tutor:practice:v2', JSON.stringify(value)), before);
     const selected=before.entries[0]; const exercise=courses.find(c=>c.id===(selected.courseId.startsWith('[')?JSON.parse(selected.courseId)[1]:selected.courseId)).topics.find(t=>t.id===selected.topicId).exercises.find(e=>e.id===selected.id);

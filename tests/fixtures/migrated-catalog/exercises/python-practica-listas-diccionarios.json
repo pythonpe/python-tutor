@@ -1,0 +1,59 @@
+[
+  {
+    "id": "lista-frutas",
+    "type": "code",
+    "title": "Una lista que crece",
+    "prompt": "Crea frutas con \"manzana\" y \"pera\", en ese orden. Añade \"uva\" al final con append() y muestra el segundo elemento: pera.",
+    "starter": "frutas = [\"manzana\", \"pera\"]\n# Añade una fruta y muestra el segundo elemento",
+    "hints": [
+      "Añade \"uva\" con frutas.append(). Recuerda que los índices empiezan en 0.",
+      "Escribe frutas.append(\"uva\") y después print(frutas[1])."
+    ],
+    "check": "frutas == [\"manzana\", \"pera\", \"uva\"] and _output == \"pera\"",
+    "success": "Añadiste un elemento a la lista y consultaste su posición.",
+    "retry": "frutas debe contener manzana, pera y uva en ese orden. La salida debe ser pera."
+  },
+  {
+    "id": "ficha-persona",
+    "type": "code",
+    "title": "Una ficha con claves",
+    "prompt": "Crea persona con las claves \"nombre\" (\"Ada\") y \"edad\" (20). Aumenta la edad en 1 y muestra ambos valores: Ada 21.",
+    "starter": "persona = {\"nombre\": \"Ada\", \"edad\": 20}\n# Actualiza la edad y muestra los datos",
+    "hints": [
+      "Consulta y cambia la edad con persona[\"edad\"]. print() separa sus argumentos con un espacio.",
+      "Usa persona[\"edad\"] = persona[\"edad\"] + 1 y después print(persona[\"nombre\"], persona[\"edad\"])."
+    ],
+    "check": "persona == {\"nombre\": \"Ada\", \"edad\": 21} and _output == \"Ada 21\"",
+    "success": "Consultaste y actualizaste los valores de un diccionario por sus claves.",
+    "retry": "persona debe guardar nombre Ada y edad 21. La salida debe ser Ada 21."
+  },
+  {
+    "id": "indice-lista",
+    "type": "choice",
+    "title": "Leer un índice",
+    "prompt": "Después de crear esta lista, ¿qué valor es frutas[1]?",
+    "code": "frutas = [\"manzana\", \"pera\", \"uva\"]",
+    "hints": [
+      "Las listas empiezan a contar sus posiciones desde 0.",
+      "La posición 0 es manzana, así que la posición 1 es el siguiente elemento."
+    ],
+    "options": [
+      {
+        "id": "pera",
+        "text": "pera"
+      },
+      {
+        "id": "manzana",
+        "text": "manzana",
+        "retry": "Recuerda que el primer elemento tiene índice 0."
+      },
+      {
+        "id": "uva",
+        "text": "uva"
+      }
+    ],
+    "answerId": "pera",
+    "retry": "Cuenta desde el índice 0 para encontrar el segundo elemento.",
+    "explanation": "frutas[0] es manzana y frutas[1] es pera porque las listas usan índices que comienzan en 0."
+  }
+]

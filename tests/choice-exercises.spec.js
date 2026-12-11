@@ -109,7 +109,7 @@ for (const [name, change, reason] of [
     await expect(page.getByRole("button", { name: /Explorar/ })).toHaveCount(0);
   });
 
-test("keeps the previous complete backup when a mixed update is invalid", async ({
+test("rejects an invalid mixed revision and loads the corrected exercises on retry", async ({
   page,
   context,
 }) => {
@@ -129,12 +129,13 @@ test("keeps the previous complete backup when a mixed update is invalid", async 
   );
   await page.reload();
   await expect(page.getByRole("alert")).toContainText("dos opciones");
-  await expect(
-    page.getByRole("button", { name: /Explorar Primeros pasos con Python/ }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /2\. Interpretar una asignación/ }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Explorar/ })).toHaveCount(0);
+
+  await serveCatalog(context, mixedPublication("choice-backup-3"));
+  await page.getByRole("button", { name: "Reintentar" }).click();
+  await enterCourse(page);
+  await page.getByRole("tab", { name: /Ejercicios/ }).click();
+  await expect(page.getByRole("button", { name: /2\. Interpretar una asignación/ })).toBeVisible();
 });
 
 test("loads a mixed publication and presents a choice exercise", async ({

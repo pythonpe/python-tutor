@@ -350,7 +350,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
     ? courseProgress(course, state.progress)
     : null;
   return (
-    <div className={`app-shell ${view === "practice" ? "practice-shell" : ""}`}>
+    <div className="app-shell">
       <aside className="sidebar">
         <a
           className="brand"
@@ -367,8 +367,12 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
         </a>
         <div className="nav-label">TU ESPACIO DE APRENDIZAJE</div>
         <nav aria-label="Navegación principal">
-          <button className="nav" onClick={() => navigate(rootLocation)}>
-            <Icon name="grid" />
+          <button
+            className={`nav ${view !== "practice" ? "active" : ""}`}
+            aria-current={view === "paths" ? "page" : view !== "practice" ? "true" : undefined}
+            onClick={() => navigate(rootLocation)}
+          >
+            <Icon name="route" />
             Cursos y rutas
           </button>
           <button
@@ -394,11 +398,10 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
             </button>
           )}
           <button
-            className="nav configuration-nav"
-            aria-label="Configuración"
+            className="nav"
             onClick={() => setSettingsOpen(true)}
           >
-            <Icon name="grid" />
+            <Icon name="settings" />
             Configuración
           </button>
         </nav>
@@ -1245,8 +1248,7 @@ function LearningWorkspace({
               </button>
             </nav>
           </div>
-          <button className="tutor-launcher" onClick={() => setTutorOpen(true)} aria-expanded={tutorOpen} aria-controls="tutor-panel">Tutor IA</button>
-          <TopicTutor open={tutorOpen} onClose={() => setTutorOpen(false)}>
+          <TopicTutor open={tutorOpen} onOpen={() => setTutorOpen(true)} onClose={() => setTutorOpen(false)}>
             <TutorPanel
               onClose={() => setTutorOpen(false)}
               onConfigure={onConfigure}
@@ -1267,8 +1269,9 @@ function LearningWorkspace({
   );
 }
 
-function TopicTutor({ open, onClose, children }) {
+function TopicTutor({ open, onOpen, onClose, children }) {
   const dialog = useRef(null);
+  const launcher = useRef(null);
   useEffect(() => {
     const node = dialog.current;
     if (open) {
@@ -1277,18 +1280,41 @@ function TopicTutor({ open, onClose, children }) {
       node.querySelector('[aria-label="Cerrar Tutor"]')?.focus();
     } else if (node.open) {
       node.close();
-      document.querySelector('.tutor-launcher')?.focus();
+      launcher.current?.focus();
     }
   }, [open]);
-  return <dialog ref={dialog} id="tutor-panel" className="topic-tutor-dock" aria-label="Tutor IA" onKeyDown={(event) => {
-    if (event.key === "Escape") { event.preventDefault(); onClose(); }
-    if (event.key === "Tab" && matchMedia("(max-width: 700px)").matches) {
-      const controls = [...dialog.current.querySelectorAll('button:not(:disabled), textarea:not(:disabled), input:not(:disabled), [tabindex="0"]')].filter((element) => element.getClientRects().length);
-      const first = controls[0], last = controls.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    }
-  }} onCancel={(event) => { event.preventDefault(); onClose(); }}>{children}</dialog>;
+  return (
+    <>
+      <button
+        ref={launcher}
+        className="tutor-launcher"
+        hidden={open}
+        onClick={onOpen}
+        aria-expanded={open}
+        aria-controls="tutor-panel"
+      >
+        Tutor IA
+      </button>
+      <dialog
+        ref={dialog}
+        id="tutor-panel"
+        className="topic-tutor-dock"
+        aria-label="Tutor IA"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") { event.preventDefault(); onClose(); }
+          if (event.key === "Tab" && matchMedia("(max-width: 700px)").matches) {
+            const controls = [...dialog.current.querySelectorAll('button:not(:disabled), textarea:not(:disabled), input:not(:disabled), [tabindex="0"]')].filter((element) => element.getClientRects().length);
+            const first = controls[0], last = controls.at(-1);
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+          }
+        }}
+        onCancel={(event) => { event.preventDefault(); onClose(); }}
+      >
+        {children}
+      </dialog>
+    </>
+  );
 }
 
 function FinalAssessment({ course, result, onResult, onBack }) {
@@ -1420,14 +1446,13 @@ function DirectTopic({ course, topic, access, conversation, tutorOpen, setTutorO
     {state.error ? <div role="alert">No se pudo cargar el tema. {state.error} <button onClick={() => { onLoaded?.(null); setState({}); setAttempt(value => value + 1); }}>Reintentar</button></div>
       : state.lesson ? <div className="lesson-content"><LessonMarkdown lesson={{id:topic.id, ...state.lesson}} session={session} /></div>
       : <p role="status">Cargando tema…</p>}
-    {state.lesson && !embedded && <>
-      <button className="tutor-launcher" onClick={() => setTutorOpen(true)} aria-expanded={tutorOpen} aria-controls="tutor-panel">Tutor IA</button>
-      <TopicTutor open={tutorOpen} onClose={() => setTutorOpen(false)}>
+    {state.lesson && !embedded &&
+      <TopicTutor open={tutorOpen} onOpen={() => setTutorOpen(true)} onClose={() => setTutorOpen(false)}>
         <TutorPanel onClose={() => setTutorOpen(false)} onConfigure={onConfigure} access={access}
           conversation={conversation} courseId={course.id} topicId={topic.id} topicTitle={topic.title}
           closeLabel="Cerrar Tutor" draftSession={session}
           capture={() => captureContext({ course, topic: { ...topic, markdown: state.lesson.markdown } })} />
       </TopicTutor>
-    </>}
+    }
   </section>;
 }

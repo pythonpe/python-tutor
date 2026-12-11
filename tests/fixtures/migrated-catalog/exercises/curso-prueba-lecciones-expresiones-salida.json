@@ -1,0 +1,59 @@
+[
+  {
+    "id": "total-compra",
+    "type": "code",
+    "title": "Calcula una compra",
+    "prompt": "Guarda 8 en precio y 3 en cantidad. Calcula total multiplicando ambas variables y muestra 24.",
+    "starter": "precio = 8\ncantidad = 3\ntotal = 0\nprint(total)",
+    "hints": [
+      "El operador * multiplica dos números.",
+      "Calcula total = precio * cantidad y muestra total con print()."
+    ],
+    "check": "precio == 8 and cantidad == 3 and total == 24 and _output == \"24\"",
+    "success": "Calculaste un resultado a partir de dos variables.",
+    "retry": "Usa precio = 8 y cantidad = 3; total y la salida deben ser 24."
+  },
+  {
+    "id": "mensaje-puntos",
+    "type": "code",
+    "title": "Un mensaje con resultado",
+    "prompt": "Suma 10 + 5 y guarda el resultado en puntos. Muestra exactamente Puntos: 15 usando print() con texto y la variable.",
+    "starter": "puntos = 0\nprint(\"Puntos:\", puntos)",
+    "hints": [
+      "Primero calcula puntos con +. print() puede recibir un texto y un número separados por una coma.",
+      "Escribe puntos = 10 + 5 y después print(\"Puntos:\", puntos)."
+    ],
+    "check": "puntos == 15 and _output == \"Puntos: 15\"",
+    "success": "Combinaste un cálculo y un mensaje en la salida.",
+    "retry": "puntos debe valer 15 y la salida debe ser exactamente Puntos: 15."
+  },
+  {
+    "id": "orden-operaciones",
+    "type": "choice",
+    "title": "Leer una expresión",
+    "prompt": "¿Qué valor muestra print(2 + 3 * 4)?",
+    "code": "print(2 + 3 * 4)",
+    "hints": [
+      "Observa qué operación aparece antes de la suma.",
+      "Python calcula la multiplicación antes que la suma, salvo que haya paréntesis."
+    ],
+    "options": [
+      {
+        "id": "catorce",
+        "text": "14"
+      },
+      {
+        "id": "veinte",
+        "text": "20",
+        "retry": "Calcula primero 3 * 4 y después suma 2."
+      },
+      {
+        "id": "veintiocho",
+        "text": "28"
+      }
+    ],
+    "answerId": "catorce",
+    "retry": "Recuerda que la multiplicación se realiza antes que la suma.",
+    "explanation": "3 * 4 se calcula primero y da 12; después 2 + 12 da 14."
+  }
+]
