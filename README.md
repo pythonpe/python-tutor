@@ -43,6 +43,16 @@ Recarga la app al terminar. No necesitas reconstruir Docker para cambiar solo el
 
 Compose escucha solo en localhost. Para acceder desde el tailnet por HTTPS, usa `sudo tailscale serve --bg --https=8443 http://127.0.0.1:8088` y abre `https://<nodo>.ts.net:8443`.
 
+## Analítica de cursos
+
+El build de GitHub Pages configura el flujo web del tutor mediante `VITE_GA_MEASUREMENT_ID`. Google Analytics se carga al entrar a un curso público después de aceptar en «Privacidad», donde también se puede retirar el permiso. El tutor registra aperturas de cursos, vistas de lecciones, primeras aprobaciones de ejercicios y finalizaciones de cursos. Los parámetros personalizados contienen IDs del catálogo público. Las rondas de Práctica se guardan por separado y no cuentan como progreso de curso.
+
+La prueba de navegador intercepta la etiqueta para verificar los eventos sin enviarlos a Google.
+
+```sh
+VITE_GA_MEASUREMENT_ID=G-TESTTUTOR npx playwright test tests/course-analytics.spec.js
+```
+
 ## Extender las lecciones
 
 - El navegador conserva la última publicación completa y válida del catálogo para usarla inmediatamente. Busca novedades en segundo plano y las activa solo al recargar; el contenido permanece fijo durante la sesión.

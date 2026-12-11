@@ -40,6 +40,7 @@ import { PracticeTutor } from "./PracticeTutor.jsx";
 import WelcomeTour from "./WelcomeTour.jsx";
 import { createPracticeRound } from "./practiceRound.js";
 import { loadPractice, savePractice } from "./practiceStorage.js";
+import { analyticsConfigured, useCourseAnalytics, useLessonAnalytics, trackExerciseProgress } from "./courseAnalytics.js";
 
 import pathArt from "./assets/resources/path.svg";
 import courseArt from "./assets/resources/course.svg";
@@ -237,6 +238,14 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
     course?.topics.find((item) => item.id === location.topicId) ||
     course?.topics[0];
   const view = location.screen;
+  const { consent, chooseConsent, activeCourseId } = useCourseAnalytics(path?.personal ? null : course, view);
+  const [showAnalyticsPreferences, setShowAnalyticsPreferences] = useState(consent === null);
+  const analyticsPreferencesButton = useRef(null);
+  function saveAnalyticsPreference(value) {
+    chooseConsent(value);
+    setShowAnalyticsPreferences(false);
+    analyticsPreferencesButton.current?.focus();
+  }
   const offerExercises = topic?.exercises.length > 0 && location.lessonTab !== "exercises";
   const storageMessage =
     state?.message ||
@@ -250,19 +259,35 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
   const sessionRef = useRef(null);
   sessionRef.current = { progressByCourse, pendingProgress, pendingPractice, reviewingPractice, practiceRound };
   async function updateProgress(id, change) {
+    function nextProgress(previous) {
+      const progress = { ...previous, ...change };
+      if (change.completed) progress.completed = [...new Set([...previous.completed, ...change.completed])];
+      return progress;
+    }
+    function commit(previous, next, trackCompletion) {
+      progressRef.current = { ...previous, [id]: next };
+      setProgressByCourse(progressRef.current);
+      if (trackCompletion && change.completed)
+        trackExerciseProgress(courses[id], previous[id].progress, next.progress);
+    }
     const apply = () => {
       const previous = progressRef.current;
-      const progress = { ...previous[id].progress, ...change };
+      const progress = nextProgress(previous[id].progress);
       const saved = saveProgress(courses[id], progress);
       if (saved === "conflict") setPendingProgress({ id, change });
       const latest = saved === "conflict" ? loadProgress(courses[id]) : null;
       const next = saved === "conflict"
         ? { ...latest, message: [latest.message, "El progreso cambió en otra pestaña. Se recargó la versión guardada; revisa la operación antes de intentarla de nuevo."].filter(Boolean).join(" ") }
         : { progress, message: saved ? previous[id].message.replace("El progreso cambió en otra pestaña. Se recargó la versión guardada; revisa la operación antes de intentarla de nuevo.", "").trim() : [previous[id].message, previous[id].message.includes("No se pudo guardar el progreso") ? "" : "No se pudo guardar el progreso en este navegador. Tu avance solo está disponible en esta sesión."].filter(Boolean).join(" ") };
-      progressRef.current = { ...previous, [id]: next };
-      setProgressByCourse(progressRef.current);
+      commit(previous, next, saved !== "conflict");
     };
-    const sessionOnly = () => setProgressByCourse((previous) => ({ ...previous, [id]: { progress: { ...previous[id].progress, ...change }, message: "No se pudo guardar el progreso: este navegador no permite protegerlo entre pestañas. Tu avance solo está disponible en esta sesión." } }));
+    const sessionOnly = () => {
+      const previous = progressRef.current;
+      commit(previous, {
+        progress: nextProgress(previous[id].progress),
+        message: "No se pudo guardar el progreso: este navegador no permite protegerlo entre pestañas. Tu avance solo está disponible en esta sesión.",
+      }, true);
+    };
     if (!navigator.locks) { sessionOnly(); return; }
     try { await navigator.locks.request("python-tutor:learner", apply); }
     catch { sessionOnly(); }
@@ -416,7 +441,28 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
           <span className="topbar-tag">
             <Icon name="code" /> Python en tu navegador
           </span>
+          {analyticsConfigured && <button type="button" className="text-button analytics-preferences"
+            ref={analyticsPreferencesButton}
+            aria-expanded={showAnalyticsPreferences}
+            onClick={() => setShowAnalyticsPreferences(value => !value)}
+          >Privacidad</button>}
         </header>
+        {analyticsConfigured && showAnalyticsPreferences && (
+          <section className="analytics-notice" aria-labelledby="analytics-title">
+            <div>
+              <h2 id="analytics-title">Analítica de cursos</h2>
+              <p>Si aceptas, Google Analytics usará cookies para medir el uso de los cursos públicos. Puedes cambiar tu elección desde Privacidad.</p>
+            </div>
+            <div className="analytics-actions">
+              <button type="button" className="secondary" onClick={() => saveAnalyticsPreference("rejected")}>
+                Rechazar{consent === "rejected" ? " (opción actual)" : ""}
+              </button>
+              <button type="button" className="secondary" onClick={() => saveAnalyticsPreference("accepted")}>
+                Aceptar{consent === "accepted" ? " (opción actual)" : ""}
+              </button>
+            </div>
+          </section>
+        )}
         <nav
           className="learning-breadcrumbs"
           aria-label="Contexto de aprendizaje"
@@ -518,11 +564,8 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
             </p>
             <button className="secondary" onClick={() => {
               const { id, change } = pendingProgress;
-              const completed = change.completed
-                ? [...new Set([...progressRef.current[id].progress.completed, ...change.completed])]
-                : undefined;
               setPendingProgress(null);
-              updateProgress(id, completed ? { ...change, completed } : change);
+              updateProgress(id, change);
             }}>Aplicar cambio revisado</button>
             <button className="secondary" onClick={() => setPendingProgress(null)}>Descartar cambio</button>
           </div>
@@ -893,22 +936,19 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
                 {topic.exercisesError && <div role="alert">No se pudieron cargar los ejercicios de este tema. <button onClick={() => window.location.reload()}>Reintentar</button></div>}
                 {course.assessmentError && <div role="alert">No se pudo cargar la evaluación. <button onClick={() => window.location.reload()}>Reintentar</button></div>}
                 {publication.directTopics && !topic.exercises.length ? <DirectTopic
+                  key={JSON.stringify([course.id, topic.id])}
+                  analyticsCourseId={activeCourseId}
                   course={course} topic={topic} access={access} conversation={conversation}
                   tutorOpen={tutorOpen} setTutorOpen={setTutorOpen} onConfigure={() => setSettingsOpen(true)}
                   session={(() => { const key = JSON.stringify([course.id, topic.id, workspaceVersion]); if (!topicSessions.current.has(key)) topicSessions.current.set(key, {}); return topicSessions.current.get(key); })()}
                 /> : <LearningWorkspace directTopics={publication.directTopics}
+                  analyticsCourseId={activeCourseId}
                   personalExecutionFor={(exercise) => personalExecution(course.id, exercise, personalExecutionFor)}
                   course={course}
                   key={`${course.id}:${topic.id}:${workspaceVersion}`}
                   topic={topic}
                   completed={completed}
-                  onComplete={(id) =>
-                    updateProgress(course.id, {
-                      completed: completed.includes(id)
-                        ? completed
-                        : [...completed, id],
-                    })
-                  }
+                  onComplete={(id) => updateProgress(course.id, { completed: [id] })}
                   access={access}
                   conversation={conversation}
                   session={(() => {
@@ -1047,6 +1087,7 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
 
 function LearningWorkspace({
   directTopics,
+  analyticsCourseId,
   course,
   topic,
   completed,
@@ -1066,6 +1107,7 @@ function LearningWorkspace({
   const exercisePanel = useRef(null);
   const tab = lessonLocation.lessonTab || "lesson";
   const lesson = topic.lessons?.find(item => item.id === lessonLocation.lessonId) || topic.lessons?.[0];
+  useLessonAnalytics(analyticsCourseId, topic.id, !directTopics && tab === "lesson" ? lesson?.id || topic.id : null);
   const [, refreshExercise] = useState(0);
   const setTab = (value) => {
     if (value !== tab) navigateLesson({ lessonTab: value, lessonId: lesson?.id });
@@ -1199,7 +1241,8 @@ function LearningWorkspace({
                   {topic.duration}
                 </span>
               </div>
-              {directTopics ? <DirectTopic topic={topic} session={session} embedded onLoaded={setDirectLesson} /> : lesson ? <div className="lesson-content">
+              {directTopics ? <DirectTopic topic={topic} session={session} embedded onLoaded={setDirectLesson}
+                analyticsCourseId={analyticsCourseId} visible={tab === "lesson"} /> : lesson ? <div className="lesson-content">
                 <nav aria-label="Lecciones" className="lesson-selector">{topic.lessons.map(item => <button key={item.id} aria-current={item.id === lesson.id ? "page" : undefined} onClick={() => { if (item.id !== lesson.id) navigateLesson({ lessonId: item.id, lessonTab: "lesson" }); }}>{item.title}</button>)}</nav>
                 <LessonMarkdown lesson={lesson} session={session} />
               </div> : <div className="lesson-content">
@@ -1430,9 +1473,10 @@ function FinalAssessment({ course, result, onResult, onBack }) {
   );
 }
 
-function DirectTopic({ course, topic, access, conversation, tutorOpen, setTutorOpen, onConfigure, session, embedded = false, onLoaded }) {
+function DirectTopic({ course, topic, access, conversation, tutorOpen, setTutorOpen, onConfigure, session, embedded = false, onLoaded, analyticsCourseId, visible = true }) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({});
+  useLessonAnalytics(analyticsCourseId, topic.id, state.lesson && visible ? topic.id : null);
   useEffect(() => {
     const controller = new AbortController();
     setState({});
