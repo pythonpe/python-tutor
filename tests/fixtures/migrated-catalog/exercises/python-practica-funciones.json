@@ -1,0 +1,59 @@
+[
+  {
+    "id": "doble",
+    "type": "code",
+    "title": "El doble de un número",
+    "prompt": "Define doble(numero) para devolver el número multiplicado por 2. Muestra doble(4): 8. Comprobaremos también otros números.",
+    "starter": "def doble(numero):\n    return 0\n\nprint(doble(4))",
+    "hints": [
+      "El parámetro numero contiene el valor recibido. return debe devolver el cálculo.",
+      "Dentro de doble escribe return numero * 2. Fuera de la función, muestra print(doble(4))."
+    ],
+    "check": "callable(doble) and doble(4) == 8 and doble(0) == 0 and doble(-3) == -6 and _output == \"8\"",
+    "success": "Creaste una función que calcula el doble para distintos valores.",
+    "retry": "doble debe devolver su parámetro multiplicado por 2, también con cero y números negativos. La salida debe ser 8."
+  },
+  {
+    "id": "saludar",
+    "type": "code",
+    "title": "Un saludo reutilizable",
+    "prompt": "Define saludar(nombre) para devolver el texto \"Hola, \" seguido del nombre recibido. Muestra saludar(\"Ada\"): Hola, Ada. Debe funcionar con otros nombres.",
+    "starter": "def saludar(nombre):\n    return \"\"\n\nprint(saludar(\"Ada\"))",
+    "hints": [
+      "Une el texto \"Hola, \" y el parámetro nombre con +.",
+      "Devuelve return \"Hola, \" + nombre dentro de la función. Después llama print(saludar(\"Ada\"))."
+    ],
+    "check": "callable(saludar) and saludar(\"Ada\") == \"Hola, Ada\" and saludar(\"Luis\") == \"Hola, Luis\" and _output == \"Hola, Ada\"",
+    "success": "Reutilizaste una función con un parámetro de texto.",
+    "retry": "saludar debe devolver el saludo usando el nombre recibido. La salida debe ser Hola, Ada."
+  },
+  {
+    "id": "retorno-funcion",
+    "type": "choice",
+    "title": "Entender return",
+    "prompt": "¿Qué valor devuelve doble(4) en esta función?",
+    "code": "def doble(numero):\n    return numero * 2\n\nresultado = doble(4)",
+    "hints": [
+      "Sustituye numero por el argumento que recibe la función.",
+      "return entrega el resultado de multiplicar 4 por 2."
+    ],
+    "options": [
+      {
+        "id": "ocho",
+        "text": "8"
+      },
+      {
+        "id": "cuatro",
+        "text": "4",
+        "retry": "La función multiplica el argumento por 2 antes de devolverlo."
+      },
+      {
+        "id": "cero",
+        "text": "0"
+      }
+    ],
+    "answerId": "ocho",
+    "retry": "Calcula el valor de numero * 2 cuando numero vale 4.",
+    "explanation": "La función recibe 4 y devuelve 4 * 2, que es 8."
+  }
+]

@@ -1,4 +1,4 @@
-import { enterCourse, expect, publication, serveCatalog, sourceBase, test, updateCourse } from "./fixtures/catalog.js";
+import { enterCourse, expect, publication, serveCatalog, test, updateCourse } from "./fixtures/catalog.js";
 import { setup } from "./fixtures/tutor.js";
 
 const graph = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60">
@@ -123,7 +123,7 @@ test("keeps the SVG controls in place as explanations and output change", async 
   expect(await controls.boundingBox()).toEqual(position);
 });
 
-test("rejects SVG markup and invalid targets and restores the last saved publication offline", async ({ page, context }) => {
+test("rejects revisions with unsupported SVG markup and invalid targets", async ({ page, context }) => {
   await serveCatalog(context, withWalkthrough("svg-valid"));
   await page.goto("/");
   await enterCourse(page);
@@ -136,12 +136,11 @@ test("rejects SVG markup and invalid targets and restores the last saved publica
   ]) {
     await serveCatalog(context, withWalkthrough(revision, mutate));
     await page.reload();
-    await expect(page.getByRole("alert")).toContainText("No se pudo actualizar el catálogo");
-    await enterCourse(page);
-    await expect(page.getByRole("img", { name: "Dos bloques" })).toBeVisible();
+    await expect(page.getByRole("alert")).toContainText("No se pudo cargar el catálogo");
+    await expect(page.getByRole("button", { name: /Explorar/ })).toHaveCount(0);
   }
-  await context.route(`${sourceBase}**`, route => route.abort("internetdisconnected"));
-  await page.reload();
+  await serveCatalog(context, withWalkthrough("svg-corrected"));
+  await page.getByRole("button", { name: "Reintentar" }).click();
   await enterCourse(page);
   await expect(page.getByRole("img", { name: "Dos bloques" })).toBeVisible();
 });

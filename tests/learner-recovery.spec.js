@@ -112,6 +112,7 @@ test("history recovery preserves valid exchanges and attempts, interrupts saved 
   await expect(
     page.getByText("Respuesta completa", { exact: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page
     .getByRole("button", { name: "Todas las rutas", exact: true })
     .click();
@@ -174,6 +175,7 @@ test("history recovery preserves valid exchanges and attempts, interrupts saved 
       backupPrefix,
     ),
   ).toContain(raw);
+  await page.getByRole("button", { name: "Cerrar Tutor" }).click();
   await page
     .getByRole("button", { name: "Todas las rutas", exact: true })
     .click();
@@ -388,7 +390,6 @@ test("an unavailable catalog preserves learner data and never creates recovery c
   await page
     .getByRole("button", { name: "Todas las rutas", exact: true })
     .click();
-  await page.evaluate(() => window.__learnerTest.removeItem("python-tutor:catalog:v1"));
   await context.route(
     `${sourceBase}**`,
     (route) => route.abort(),

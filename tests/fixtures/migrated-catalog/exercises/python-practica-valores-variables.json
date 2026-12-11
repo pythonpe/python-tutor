@@ -1,0 +1,59 @@
+[
+  {
+    "id": "saludo",
+    "type": "code",
+    "title": "Tu primera variable",
+    "prompt": "Crea una variable llamada nombre con el texto \"Ada\". Muestra Hola, Ada usando esa variable.",
+    "starter": "# Guarda un nombre y úsalo en el saludo\nnombre = \"\"\nprint(\"Hola, \" + nombre)",
+    "hints": [
+      "Los textos necesitan comillas. Asigna el texto a la variable nombre con =.",
+      "Escribe nombre = \"Ada\" y usa print(\"Hola, \" + nombre)."
+    ],
+    "check": "nombre == \"Ada\" and _output == \"Hola, Ada\"",
+    "success": "Guardaste un texto en una variable y lo usaste para construir un saludo.",
+    "retry": "Revisa que nombre guarde \"Ada\" y que la salida sea exactamente Hola, Ada."
+  },
+  {
+    "id": "asignacion",
+    "type": "choice",
+    "title": "Interpretar una asignación",
+    "prompt": "¿Qué hace la instrucción edad = 7?",
+    "code": "edad = 7",
+    "hints": [
+      "Observa qué símbolo aparece entre el nombre y el valor.",
+      "En Python, = guarda un valor; == se usa para comparar."
+    ],
+    "options": [
+      {
+        "id": "asigna",
+        "text": "Guarda 7 en la variable edad"
+      },
+      {
+        "id": "compara",
+        "text": "Compara edad con 7",
+        "retry": "Busca el operador que Python usa para comparar dos valores."
+      },
+      {
+        "id": "imprime",
+        "text": "Muestra 7 en pantalla"
+      }
+    ],
+    "answerId": "asigna",
+    "retry": "Piensa en la diferencia entre asignar un valor y mostrarlo.",
+    "explanation": "El signo = asigna el valor 7 a la variable edad; no muestra nada en pantalla."
+  },
+  {
+    "id": "cumpleanos",
+    "type": "code",
+    "title": "Un valor que cambia",
+    "prompt": "Guarda 20 en edad. Después aumenta su valor en 1 usando la variable y muestra la nueva edad: 21.",
+    "starter": "# Un año más\nedad = 20\n# Actualiza edad aquí\nprint(edad)",
+    "hints": [
+      "Puedes usar el valor actual de edad para calcular el siguiente.",
+      "Después de edad = 20, escribe edad = edad + 1 y muestra edad con print()."
+    ],
+    "check": "type(edad) is int and edad == 21 and _output == \"21\"",
+    "success": "Actualizaste una variable y mostraste su nuevo valor.",
+    "retry": "La variable edad debe guardar el número 21 y la salida debe mostrar 21."
+  }
+]

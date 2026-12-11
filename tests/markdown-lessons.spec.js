@@ -1,4 +1,4 @@
-import { test, expect, enterCourse, publication, serveCatalog, sourceBase, updateCourse } from './fixtures/catalog.js';
+import { test, expect, enterCourse, publication, serveCatalog, updateCourse } from './fixtures/catalog.js';
 
 test('learners choose ordered lessons and restore their visit with browser history', async ({ page, context }) => {
   const catalog = publication('markdown-lessons');
@@ -27,7 +27,7 @@ test('learners choose ordered lessons and restore their visit with browser histo
   await expect(page.getByText('Texto inicial')).toBeVisible();
 });
 
-test('invalid updated lessons preserve the last valid backup', async ({ page, context }) => {
+test('an updated publication with duplicate lesson IDs is rejected', async ({ page, context }) => {
   const old = publication('before-lessons');
   await serveCatalog(context, old);
   await page.goto('/'); await enterCourse(page);
@@ -41,11 +41,11 @@ test('invalid updated lessons preserve the last valid backup', async ({ page, co
   await context.unrouteAll({ behavior:'wait' });
   await serveCatalog(context, invalid);
   await page.reload();
-  await enterCourse(page);
-  await expect(page.getByText('Una variable es un nombre que guarda un valor.')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText(/No se pudo cargar el catálogo.*lessons/i);
+  await expect(page.getByRole('button', {name:/Explorar/})).toHaveCount(0);
 });
 
-test('a mixed update activates on reload and its saved Markdown works offline', async ({ page, context }) => {
+test('a mixed update displays its Markdown after one reload', async ({ page, context }) => {
   await serveCatalog(context, publication('historical'));
   await page.goto('/'); await enterCourse(page);
   const updated = publication('mixed');
@@ -56,16 +56,11 @@ test('a mixed update activates on reload and its saved Markdown works offline', 
   });
   await context.unrouteAll({ behavior:'wait' }); await serveCatalog(context, updated);
   await page.reload();
-  await expect(page.getByText(/Hay contenido nuevo/i)).toBeVisible();
-  await page.reload(); await enterCourse(page);
-  await expect(page.getByText('Contenido guardado.')).toBeVisible();
-  await context.unrouteAll({ behavior:'wait' });
-  await context.route(`${sourceBase}**`, route => route.abort());
-  await page.reload(); await enterCourse(page);
+  await enterCourse(page);
   await expect(page.getByText('Contenido guardado.')).toBeVisible();
 });
 
-test('linked SVG walkthrough renders its code from the saved publication', async ({page, context}) => {
+test('linked SVG walkthrough renders its code from the downloaded publication', async ({page, context}) => {
   const catalog = publication('lesson-svg');
   updateCourse(catalog, 'python-fundamentos', course => {
     const topic = course.topics[0];
@@ -79,12 +74,9 @@ test('linked SVG walkthrough renders its code from the saved publication', async
   await expect(page.getByLabel('Código del recorrido')).toContainText('print(x)');
   await expect(page.getByText('Muestra x')).toBeVisible();
   await expect(page.getByRole('link',{name:'Recorrido'})).toHaveCount(0);
-  await context.unrouteAll({behavior:'wait'}); await context.route(`${sourceBase}**`, route => route.abort());
-  await page.reload(); await enterCourse(page);
-  await expect(page.getByLabel('Código del recorrido')).toContainText('print(x)');
 });
 
-test('an invalid linked scene leaves the previous publication available', async ({page, context}) => {
+test('an invalid linked scene rejects the updated publication', async ({page, context}) => {
   await context.unrouteAll({behavior:'wait'}); await serveCatalog(context,publication('valid-before-svg'));
   await page.goto('/'); await enterCourse(page);
   const invalid=publication('invalid-svg');
@@ -92,8 +84,10 @@ test('an invalid linked scene leaves the previous publication available', async 
     const topic=course.topics[0]; delete topic.explanation;delete topic.example;delete topic.takeaway;
     topic.lessons=[{id:'one',title:'Ejemplo',markdown:'# Ejemplo\n\n```python\nprint(1)\n```\n\n[Recorrido](../walkthroughs/example.json)',walkthroughs:[{code:'print(1)',walkthrough:{type:'svg',code:true,graphics:{scene:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script></svg>'},scenarios:[{id:'a',label:'A',graphic:'scene',steps:[{line:1,explanation:'Muestra'}]}]}}]}];
   });
-  await context.unrouteAll({behavior:'wait'});await serveCatalog(context,invalid);await page.reload();await enterCourse(page);
-  await expect(page.getByText('Una variable es un nombre que guarda un valor.')).toBeVisible();
+  await serveCatalog(context, invalid);
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText(/No se pudo cargar el catálogo.*svg/i);
+  await expect(page.getByRole('button', {name:/Explorar/})).toHaveCount(0);
 });
 
 test('mixed examples and repeated walkthroughs preserve order and independent state', async ({page, context}) => {

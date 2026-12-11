@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 2,
+  "revision": "direct-2",
+  "learningPaths": [
+    {
+      "id": "primeros-pasos",
+      "title": "Primeros pasos con Python",
+      "description": "Aprende las bases del lenguaje.",
+      "courseIds": [
+        "python-fundamentos",
+        "python-practica",
+        "curso-prueba-lecciones"
+      ],
+      "icon": {
+        "file": "icons/path.5a73942e182c07505d966a8c138afefec101a6993dfc14c29b7d8f7960aa570c.svg",
+        "sha256": "5a73942e182c07505d966a8c138afefec101a6993dfc14c29b7d8f7960aa570c"
+      }
+    },
+    {
+      "id": "automatizacion",
+      "title": "Camino a la automatización",
+      "description": "Empieza con fundamentos compartidos.",
+      "courseIds": [
+        "python-fundamentos"
+      ],
+      "icon": {
+        "file": "icons/path.5a73942e182c07505d966a8c138afefec101a6993dfc14c29b7d8f7960aa570c.svg",
+        "sha256": "5a73942e182c07505d966a8c138afefec101a6993dfc14c29b7d8f7960aa570c"
+      }
+    }
+  ],
+  "courses": [
+    {
+      "id": "python-fundamentos",
+      "title": "Python Fundamentos",
+      "description": "De tus primeras variables a tus propias funciones. Construye una base sólida, practicando en cada paso.",
+      "topics": [
+        {
+          "id": "valores-variables",
+          "title": "Valores y variables",
+          "summary": "Dale un nombre a tus primeras ideas.",
+          "duration": "12 min",
+          "file": "topics/python-fundamentos-valores-variables.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-fundamentos-valores-variables.json"
+        },
+        {
+          "id": "expresiones-salida",
+          "title": "Expresiones y salida",
+          "summary": "Combina valores y muestra tus resultados.",
+          "duration": "12 min",
+          "file": "topics/python-fundamentos-expresiones-salida.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-fundamentos-expresiones-salida.json"
+        },
+        {
+          "id": "condicionales",
+          "title": "Condicionales",
+          "summary": "Haz que tu programa tome decisiones.",
+          "duration": "15 min",
+          "file": "topics/python-fundamentos-condicionales.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-fundamentos-condicionales.json"
+        },
+        {
+          "id": "bucles",
+          "title": "Bucles",
+          "summary": "Repite instrucciones sin repetir tu código.",
+          "duration": "15 min",
+          "file": "topics/python-fundamentos-bucles.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-fundamentos-bucles.json"
+        },
+        {
+          "id": "funciones",
+          "title": "Funciones",
+          "summary": "Dale un nombre a una tarea y úsala varias veces.",
+          "duration": "15 min",
+          "file": "topics/python-fundamentos-funciones.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-fundamentos-funciones.json"
+        },
+        {
+          "id": "listas-diccionarios",
+          "title": "Listas y diccionarios",
+          "summary": "Organiza varios datos en una sola colección.",
+          "duration": "18 min",
+          "file": "topics/python-fundamentos-listas-diccionarios.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-fundamentos-listas-diccionarios.json"
+        }
+      ],
+      "icon": {
+        "file": "icons/course.4fe16992ae8cf6b1f2d6c136a341d1c440350bb1645c63cdf22cb793ad2bf9c7.svg",
+        "sha256": "4fe16992ae8cf6b1f2d6c136a341d1c440350bb1645c63cdf22cb793ad2bf9c7"
+      },
+      "assessmentFile": "assessments/python-fundamentos.json"
+    },
+    {
+      "id": "python-practica",
+      "title": "Python Práctica",
+      "description": "Curso de prueba independiente con los mismos IDs locales para comprobar aislamiento.",
+      "topics": [
+        {
+          "id": "valores-variables",
+          "title": "Valores y variables",
+          "summary": "Dale un nombre a tus primeras ideas.",
+          "duration": "12 min",
+          "file": "topics/python-practica-valores-variables.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-practica-valores-variables.json"
+        },
+        {
+          "id": "expresiones-salida",
+          "title": "Expresiones y salida",
+          "summary": "Combina valores y muestra tus resultados.",
+          "duration": "12 min",
+          "file": "topics/python-practica-expresiones-salida.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-practica-expresiones-salida.json"
+        },
+        {
+          "id": "condicionales",
+          "title": "Condicionales",
+          "summary": "Haz que tu programa tome decisiones.",
+          "duration": "15 min",
+          "file": "topics/python-practica-condicionales.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-practica-condicionales.json"
+        },
+        {
+          "id": "bucles",
+          "title": "Bucles",
+          "summary": "Repite instrucciones sin repetir tu código.",
+          "duration": "15 min",
+          "file": "topics/python-practica-bucles.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-practica-bucles.json"
+        },
+        {
+          "id": "funciones",
+          "title": "Funciones",
+          "summary": "Dale un nombre a una tarea y úsala varias veces.",
+          "duration": "15 min",
+          "file": "topics/python-practica-funciones.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-practica-funciones.json"
+        },
+        {
+          "id": "listas-diccionarios",
+          "title": "Listas y diccionarios",
+          "summary": "Organiza varios datos en una sola colección.",
+          "duration": "18 min",
+          "file": "topics/python-practica-listas-diccionarios.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/python-practica-listas-diccionarios.json"
+        }
+      ],
+      "icon": {
+        "file": "icons/course.4fe16992ae8cf6b1f2d6c136a341d1c440350bb1645c63cdf22cb793ad2bf9c7.svg",
+        "sha256": "4fe16992ae8cf6b1f2d6c136a341d1c440350bb1645c63cdf22cb793ad2bf9c7"
+      }
+    },
+    {
+      "id": "curso-prueba-lecciones",
+      "title": "Curso de prueba de lecciones",
+      "description": "Curso mixto de prueba para lecciones Markdown.",
+      "topics": [
+        {
+          "id": "valores-variables",
+          "title": "Valores y variables",
+          "summary": "Dale un nombre a tus primeras ideas.",
+          "duration": "12 min",
+          "file": "topics/curso-prueba-lecciones-valores-variables.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/curso-prueba-lecciones-valores-variables.json"
+        },
+        {
+          "id": "expresiones-salida",
+          "title": "Expresiones y salida",
+          "summary": "Combina valores y muestra tus resultados.",
+          "duration": "12 min",
+          "file": "topics/curso-prueba-lecciones-expresiones-salida.md",
+          "icon": {
+            "file": "icons/topic.415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a.svg",
+            "sha256": "415c364b420312e6bba6b7802fc354d25c126644859c0df8e25245ddd6add62a"
+          },
+          "exercisesFile": "exercises/curso-prueba-lecciones-expresiones-salida.json"
+        }
+      ],
+      "icon": {
+        "file": "icons/course.4fe16992ae8cf6b1f2d6c136a341d1c440350bb1645c63cdf22cb793ad2bf9c7.svg",
+        "sha256": "4fe16992ae8cf6b1f2d6c136a341d1c440350bb1645c63cdf22cb793ad2bf9c7"
+      }
+    }
+  ]
+}

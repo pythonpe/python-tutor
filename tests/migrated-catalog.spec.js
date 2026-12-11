@@ -1,15 +1,16 @@
-import {readFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {test,expect,enterCourse,sourceBase} from './fixtures/catalog.js';
 
-const root=process.env.PYTHON_TUTOR_CONTENT;
+const fixture = fileURLToPath(new URL('./fixtures/migrated-catalog/', import.meta.url));
+
 test('catálogo migrado desde fuentes reales conserva progreso, historial y recorridos', async ({page,context}) => {
- test.skip(!root, 'Set PYTHON_TUTOR_CONTENT to the validated publisher checkout');
  const requests=[];
  await context.unrouteAll({behavior:'wait'});
  await context.route(`${sourceBase}**`,async route=>{
-  const file=route.request().url().slice(sourceBase.length); requests.push(file);
-  try {const directory=file==='catalog.json'||file.startsWith('icons/')?'public':'content'; const body=await readFile(resolve(root,directory,file)); await route.fulfill({body});} catch {await route.fulfill({status:404});}
+  const file = route.request().url().slice(sourceBase.length);
+  requests.push(file);
+  await route.fulfill({path: join(fixture, file)});
  });
  const old=[{id:'historica',courseId:'python-fundamentos',topicId:'valores-variables',message:'Pregunta histórica',capture:{course:{id:'python-fundamentos',title:'Python Fundamentos'},topic:{id:'valores-variables',title:'Valores y variables'},lesson:{id:'antigua',title:'Lección antigua',markdown:'# Lección antigua\n\nContenido histórico.'}},attempts:[{id:'respuesta',text:'Respuesta anterior',status:'complete'}]}];
  await page.addInitScript(old=>{localStorage.setItem('python-tutor:course-progress:v1:python-fundamentos',JSON.stringify({topicId:'valores-variables',completed:['saludo'],assessmentResult:null}));localStorage.setItem('python-tutor:course-conversations:v1:python-fundamentos',JSON.stringify(old));},old);

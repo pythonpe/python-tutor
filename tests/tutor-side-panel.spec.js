@@ -7,6 +7,7 @@ test('el tutor se abre sin salir de la lección y devuelve el foco al cerrar', a
   await opener.click();
   const close = page.getByRole('button', { name: 'Cerrar Tutor' });
   await expect(close).toBeFocused();
+  await expect(opener).toBeHidden();
   await expect(page.getByRole('tab', { name: 'Lección' })).toHaveAttribute('aria-selected', 'true');
   const settings = page.getByRole('button', { name: 'Configuración del tutor' });
   await settings.click();
@@ -62,6 +63,7 @@ test('en móvil el tutor ocupa la pantalla y mantiene el foco dentro', async ({ 
   await page.getByRole('button', { name: 'Tutor IA' }).click();
   const dialog = page.getByRole('dialog', { name: 'Tutor IA' });
   await expect(dialog).toBeVisible();
+  await expect(page.locator('.tutor-launcher')).toBeHidden();
   const box = await dialog.boundingBox();
   expect(box.width).toBe(390);
   expect(box.height).toBe(844);

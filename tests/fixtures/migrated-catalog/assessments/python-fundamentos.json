@@ -1,0 +1,126 @@
+{
+  "questions": [
+    {
+      "id": "evaluacion-valores",
+      "prompt": "¿Qué hace edad = 7?",
+      "explanation": "El signo = asigna un valor a una variable.",
+      "options": [
+        {
+          "id": "opcion-1",
+          "text": "Guarda el valor 7 en edad"
+        },
+        {
+          "id": "opcion-2",
+          "text": "Compara edad con 7"
+        },
+        {
+          "id": "opcion-3",
+          "text": "Muestra 7 en pantalla"
+        }
+      ],
+      "answerId": "opcion-1"
+    },
+    {
+      "id": "evaluacion-expresiones",
+      "prompt": "¿Qué muestra print(2 + 4 * 2)?",
+      "explanation": "La multiplicación se calcula primero: 4 * 2 es 8, y 2 + 8 es 10.",
+      "options": [
+        {
+          "id": "opcion-1",
+          "text": "12"
+        },
+        {
+          "id": "opcion-2",
+          "text": "14"
+        },
+        {
+          "id": "opcion-3",
+          "text": "10"
+        }
+      ],
+      "answerId": "opcion-3"
+    },
+    {
+      "id": "evaluacion-condicionales",
+      "prompt": "Con edad = 18, ¿qué muestra este código?",
+      "code": "if edad >= 18:\n    print(\"Puede entrar\")\nelse:\n    print(\"Debe esperar\")",
+      "explanation": "18 >= 18 es verdadero, así que se ejecuta el bloque de if.",
+      "options": [
+        {
+          "id": "opcion-1",
+          "text": "Debe esperar"
+        },
+        {
+          "id": "opcion-2",
+          "text": "Puede entrar"
+        },
+        {
+          "id": "opcion-3",
+          "text": "Ambos mensajes"
+        }
+      ],
+      "answerId": "opcion-2"
+    },
+    {
+      "id": "evaluacion-bucles",
+      "prompt": "¿Qué valores recorre for numero in range(1, 4)?",
+      "explanation": "range() incluye el inicio y excluye el límite final.",
+      "options": [
+        {
+          "id": "opcion-1",
+          "text": "1, 2, 3 y 4"
+        },
+        {
+          "id": "opcion-2",
+          "text": "0, 1, 2 y 3"
+        },
+        {
+          "id": "opcion-3",
+          "text": "1, 2 y 3"
+        }
+      ],
+      "answerId": "opcion-3"
+    },
+    {
+      "id": "evaluacion-funciones",
+      "prompt": "¿Para qué sirve return dentro de una función?",
+      "explanation": "return entrega un resultado que puedes guardar o usar en otra expresión.",
+      "options": [
+        {
+          "id": "opcion-1",
+          "text": "Muestra siempre un mensaje"
+        },
+        {
+          "id": "opcion-2",
+          "text": "Devuelve un valor a quien llama"
+        },
+        {
+          "id": "opcion-3",
+          "text": "Repite la función sin parar"
+        }
+      ],
+      "answerId": "opcion-2"
+    },
+    {
+      "id": "evaluacion-colecciones",
+      "prompt": "¿Qué muestra este código?",
+      "code": "personas = [{\"nombre\": \"Ada\"}, {\"nombre\": \"Luis\"}]\nprint(personas[0][\"nombre\"])",
+      "explanation": "El índice 0 obtiene el primer diccionario; la clave nombre obtiene Ada.",
+      "options": [
+        {
+          "id": "opcion-1",
+          "text": "Luis"
+        },
+        {
+          "id": "opcion-2",
+          "text": "Ada"
+        },
+        {
+          "id": "opcion-3",
+          "text": "nombre"
+        }
+      ],
+      "answerId": "opcion-2"
+    }
+  ]
+}

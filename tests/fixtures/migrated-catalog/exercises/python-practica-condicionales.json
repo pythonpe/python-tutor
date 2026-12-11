@@ -1,0 +1,59 @@
+[
+  {
+    "id": "entrada-edad",
+    "type": "code",
+    "title": "Una decisión por edad",
+    "prompt": "Guarda 20 en edad. Usa if para mostrar Puede entrar si edad es mayor o igual a 18; en caso contrario, muestra Debe esperar.",
+    "starter": "edad = 20\n# Compara edad y elige un mensaje",
+    "hints": [
+      "Compara edad >= 18 en un if. Añade una alternativa con else.",
+      "Escribe if edad >= 18: y debajo, con cuatro espacios, print(\"Puede entrar\"). Usa else: para print(\"Debe esperar\")."
+    ],
+    "check": "edad == 20 and _output == \"Puede entrar\"",
+    "success": "Elegiste el mensaje correspondiente a la edad.",
+    "retry": "Usa edad = 20. Para esa edad la salida debe ser Puede entrar."
+  },
+  {
+    "id": "par-impar",
+    "type": "code",
+    "title": "¿Par o impar?",
+    "prompt": "Guarda 7 en numero. Si numero % 2 == 0, muestra Par; en caso contrario, muestra Impar.",
+    "starter": "numero = 7\n# Decide si el número es par o impar",
+    "hints": [
+      "El resto de dividir un número par entre 2 es 0. Aquí debes ejecutar la alternativa.",
+      "Usa if numero % 2 == 0: con print(\"Par\") y un else: con print(\"Impar\"). Indenta ambos print()."
+    ],
+    "check": "numero == 7 and _output == \"Impar\"",
+    "success": "Usaste el resto de una división para elegir una alternativa.",
+    "retry": "Con numero = 7 la salida debe ser exactamente Impar."
+  },
+  {
+    "id": "condicion-igualdad",
+    "type": "choice",
+    "title": "Leer una condición",
+    "prompt": "Con edad = 18, ¿qué mensaje muestra este código?",
+    "code": "edad = 18\nif edad >= 18:\n    print(\"Puede entrar\")\nelse:\n    print(\"Debe esperar\")",
+    "hints": [
+      "Compara 18 con el límite de la condición.",
+      "El operador >= también acepta valores iguales al límite."
+    ],
+    "options": [
+      {
+        "id": "puede-entrar",
+        "text": "Puede entrar"
+      },
+      {
+        "id": "debe-esperar",
+        "text": "Debe esperar",
+        "retry": "La condición usa >=, así que 18 sí cumple el límite."
+      },
+      {
+        "id": "ambos-mensajes",
+        "text": "Ambos mensajes"
+      }
+    ],
+    "answerId": "puede-entrar",
+    "retry": "Comprueba si 18 es mayor o igual que 18.",
+    "explanation": "18 >= 18 es verdadero, por eso se ejecuta el bloque del if y se muestra Puede entrar."
+  }
+]

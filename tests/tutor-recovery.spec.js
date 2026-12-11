@@ -1,4 +1,4 @@
-import { test, expect, enterCourse } from "./fixtures/catalog.js";
+import { test, expect, enterCourse, fillPython } from "./fixtures/catalog.js";
 import { setup, frame } from "./fixtures/tutor.js";
 import { streamingOpenRouter } from "./fixtures/openrouter.js";
 test.use({ actionTimeout: 8000, ignoreHTTPSErrors: true });
@@ -9,13 +9,13 @@ test("explicit retry keeps original capture, one question and previous incomplet
   await setup(page);
   const fixture = await streamingOpenRouter(page);
   try {
-    await page.getByLabel("Código Python").fill("# original");
+    await fillPython(page.getByLabel("Código Python"), "# original");
     await page.getByLabel("Mensaje al tutor").fill("Pregunta original");
     await page.getByRole("button", { name: "Enviar", exact: true }).click();
     await expect.poll(() => fixture.responses.length).toBe(1);
     fixture.responses[0].end(frame("Pista parcial") + frame("", "length"));
     await expect(page.getByText(/límite de salida/)).toBeVisible();
-    await page.getByLabel("Código Python").fill("# editado después");
+    await fillPython(page.getByLabel("Código Python"), "# editado después");
     await page
       .getByRole("button", { name: "Reintentar respuesta", exact: true })
       .click();
@@ -77,7 +77,7 @@ test("a rejected key inside HTTP 200 preserves partial and blocks sends until co
   await expect(
     page.getByRole("button", { name: "Reintentar respuesta", exact: true }),
   ).toBeDisabled();
-  await page.getByLabel("Código Python").fill("# práctica sigue disponible");
+  await fillPython(page.getByLabel("Código Python"), "# práctica sigue disponible");
   expect(requests).toHaveLength(1);
   await page
     .getByRole("button", { name: "Configuración del tutor", exact: true })
@@ -166,7 +166,7 @@ for (const scenario of [
         );
       },
     );
-    await page.getByLabel("Código Python").fill("# no recortar");
+    await fillPython(page.getByLabel("Código Python"), "# no recortar");
     await page.getByLabel("Mensaje al tutor").fill("Ayuda sin cambiar modelo");
     await page.getByRole("button", { name: "Enviar", exact: true }).click();
     await expect(page.getByText(scenario.text).first()).toBeVisible();
