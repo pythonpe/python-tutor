@@ -239,12 +239,16 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
     course?.topics[0];
   const view = location.screen;
   const { consent, chooseConsent, activeCourseId } = useCourseAnalytics(path?.personal ? null : course, view);
-  const [showAnalyticsPreferences, setShowAnalyticsPreferences] = useState(consent === null);
+  const [showAnalyticsPreferences, setShowAnalyticsPreferences] = useState(false);
   const analyticsPreferencesButton = useRef(null);
+  const analyticsNoticeRef = useRef(null);
+  useEffect(() => {
+    if (showAnalyticsPreferences) analyticsNoticeRef.current?.focus();
+  }, [showAnalyticsPreferences]);
   function saveAnalyticsPreference(value) {
     chooseConsent(value);
     setShowAnalyticsPreferences(false);
-    analyticsPreferencesButton.current?.focus();
+    if (showAnalyticsPreferences) analyticsPreferencesButton.current?.focus();
   }
   const offerExercises = topic?.exercises.length > 0 && location.lessonTab !== "exercises";
   const storageMessage =
@@ -374,6 +378,22 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
   const currentProgress = course
     ? courseProgress(course, state.progress)
     : null;
+  const analyticsNotice = (
+    <section className="analytics-notice" aria-labelledby="analytics-title" ref={analyticsNoticeRef} tabIndex={-1}>
+      <div>
+        <h2 id="analytics-title">Analítica de cursos</h2>
+        <p>Si aceptas, Google Analytics usará cookies para medir el uso de los cursos públicos. Puedes cambiar tu elección desde Privacidad.</p>
+      </div>
+      <div className="analytics-actions">
+        <button type="button" className="secondary" onClick={() => saveAnalyticsPreference("rejected")}>
+          Rechazar{consent === "rejected" ? " (opción actual)" : ""}
+        </button>
+        <button type="button" className="secondary" onClick={() => saveAnalyticsPreference("accepted")}>
+          Aceptar{consent === "accepted" ? " (opción actual)" : ""}
+        </button>
+      </div>
+    </section>
+  );
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -441,28 +461,8 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
           <span className="topbar-tag">
             <Icon name="code" /> Python en tu navegador
           </span>
-          {analyticsConfigured && <button type="button" className="text-button analytics-preferences"
-            ref={analyticsPreferencesButton}
-            aria-expanded={showAnalyticsPreferences}
-            onClick={() => setShowAnalyticsPreferences(value => !value)}
-          >Privacidad</button>}
         </header>
-        {analyticsConfigured && showAnalyticsPreferences && (
-          <section className="analytics-notice" aria-labelledby="analytics-title">
-            <div>
-              <h2 id="analytics-title">Analítica de cursos</h2>
-              <p>Si aceptas, Google Analytics usará cookies para medir el uso de los cursos públicos. Puedes cambiar tu elección desde Privacidad.</p>
-            </div>
-            <div className="analytics-actions">
-              <button type="button" className="secondary" onClick={() => saveAnalyticsPreference("rejected")}>
-                Rechazar{consent === "rejected" ? " (opción actual)" : ""}
-              </button>
-              <button type="button" className="secondary" onClick={() => saveAnalyticsPreference("accepted")}>
-                Aceptar{consent === "accepted" ? " (opción actual)" : ""}
-              </button>
-            </div>
-          </section>
-        )}
+        {analyticsConfigured && consent === null && !showAnalyticsPreferences && analyticsNotice}
         <nav
           className="learning-breadcrumbs"
           aria-label="Contexto de aprendizaje"
@@ -1067,6 +1067,19 @@ export default function App({ publication, onPersonalIncorporated, personalExecu
             </div>
           )}
         </section>
+        {analyticsConfigured && (
+          <footer className="privacy-footer">
+            <button type="button" className="text-button"
+              ref={analyticsPreferencesButton}
+              aria-expanded={showAnalyticsPreferences}
+              aria-controls="analytics-preferences"
+              onClick={() => setShowAnalyticsPreferences(value => !value)}
+            >Privacidad</button>
+            <div id="analytics-preferences" hidden={!showAnalyticsPreferences}>
+              {showAnalyticsPreferences && analyticsNotice}
+            </div>
+          </footer>
+        )}
       </div>
       <WelcomeTour catalogTitle={catalogTitle} />
       {settingsOpen && (
