@@ -190,11 +190,20 @@ button svg {
 .topbar-tag svg {
   width: 15px;
 }
-.analytics-preferences {
-  margin-inline-start: 16px;
+.privacy-footer {
+  padding: 0 clamp(12px, 3vw, 40px) 16px;
 }
-.topbar:has(.analytics-preferences) .topbar-tag {
-  margin-inline-start: auto;
+.privacy-footer .text-button {
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+.privacy-footer .text-button:hover {
+  text-decoration: underline;
+}
+.privacy-footer .analytics-notice {
+  margin: 0;
 }
 .analytics-notice {
   display: flex;
