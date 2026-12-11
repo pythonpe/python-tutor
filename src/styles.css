@@ -190,6 +190,39 @@ button svg {
 .topbar-tag svg {
   width: 15px;
 }
+.analytics-preferences {
+  margin-inline-start: 16px;
+}
+.topbar:has(.analytics-preferences) .topbar-tag {
+  margin-inline-start: auto;
+}
+.analytics-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: 16px clamp(12px, 3vw, 40px);
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.analytics-notice > div:first-child {
+  flex: 1 1 320px;
+}
+.analytics-notice h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.analytics-notice p {
+  margin: 0;
+  font-size: 13px;
+}
+.analytics-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .courses {
   padding: 44px 48px;
   max-width: 1330px;
