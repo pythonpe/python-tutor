@@ -1,0 +1,20 @@
+services:
+  python-tutor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_LOCAL_CATALOG: "true"
+    image: python-tutor:local
+    container_name: python-tutor
+    restart: unless-stopped
+    ports:
+      # Local para pruebas en el propio host.
+      - "127.0.0.1:8088:80"
+    volumes:
+      - type: bind
+        source: ../python-tutor-content/public
+        target: /usr/share/nginx/html/preview-content
+        read_only: true
+        bind:
+          create_host_path: false

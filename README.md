@@ -21,6 +21,28 @@ npm run preview
 
 Instala Google Chrome, o cambia `channel` en `playwright.config.js` y usa `npx playwright install chromium` para usar el Chromium de Playwright. Publica el contenido completo de `dist/` en un servidor estático que sirva WebAssembly con el tipo `application/wasm`. No hay rutas del servidor que configurar; también admite subdirectorios.
 
+## Ejecutar con Docker
+
+`Dockerfile` compila el sitio con Vite y lo sirve con nginx. La imagen no tiene backend: todo el intérprete corre en el navegador.
+
+```sh
+docker compose up -d --build   # http://127.0.0.1:8088
+docker compose logs -f         # peticiones del sitio y del runtime
+docker compose down            # detener
+```
+
+`docker/nginx.conf` añade lo que un servidor estático genérico no garantiza: `application/wasm` (el navegador rechaza el intérprete con otro tipo MIME), `text/javascript` para los `.mjs` del runtime de iOS, compresión y caché larga para los runtimes y `dist/assets`. Como la aplicación usa rutas de historia, cualquier ruta desconocida devuelve `index.html`; un servidor estático debe hacer lo mismo.
+
+Docker Compose activa el catálogo local y monta `../python-tutor-content/public` en solo lectura. Después de editar un tema, ejecuta desde el repositorio de la app:
+
+```sh
+(cd ../python-tutor-content && npm run build && npm run check)
+```
+
+Recarga la app al terminar. No necesitas reconstruir Docker para cambiar solo el contenido, ni hacer push ni ejecutar GitHub Actions. El build normal de Vite sigue usando el catálogo público.
+
+Compose escucha solo en localhost. Para acceder desde el tailnet por HTTPS, usa `sudo tailscale serve --bg --https=8443 http://127.0.0.1:8088` y abre `https://<nodo>.ts.net:8443`.
+
 ## Extender las lecciones
 
 - El navegador conserva la última publicación completa y válida del catálogo para usarla inmediatamente. Busca novedades en segundo plano y las activa solo al recargar; el contenido permanece fijo durante la sesión.
