@@ -2,7 +2,7 @@ import { lessonOccurrences } from './lesson-walkthroughs.js';
 import { validateWalkthrough } from "./walkthrough.js";
 import { validateSvgIcon } from "./svgIcon.js";
 // One predetermined public source; publishing and operating it are external to this app.
-export const catalogBaseUrl = "https://www.ider.ninja/python-tutor-content/";
+export const catalogBaseUrl = "https://contenido-tutor.python.pe/";
 
 function requireValue(condition, reason) {
   if (!condition) throw new Error(`Catálogo inválido: ${reason}.`);

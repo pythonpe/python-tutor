@@ -1,4 +1,4 @@
-import { test, expect, enterCourse, publication, serveCatalog, updateCourse } from './fixtures/catalog.js';
+import { test, expect, enterCourse, publication, serveCatalog, sourceBase, updateCourse } from './fixtures/catalog.js';
 
 test('learners choose ordered lessons and restore their visit with browser history', async ({ page, context }) => {
   const catalog = publication('markdown-lessons');
@@ -60,7 +60,7 @@ test('a mixed update activates on reload and its saved Markdown works offline', 
   await page.reload(); await enterCourse(page);
   await expect(page.getByText('Contenido guardado.')).toBeVisible();
   await context.unrouteAll({ behavior:'wait' });
-  await context.route('https://www.ider.ninja/python-tutor-content/**', route => route.abort());
+  await context.route(`${sourceBase}**`, route => route.abort());
   await page.reload(); await enterCourse(page);
   await expect(page.getByText('Contenido guardado.')).toBeVisible();
 });
@@ -79,7 +79,7 @@ test('linked SVG walkthrough renders its code from the saved publication', async
   await expect(page.getByLabel('Código del recorrido')).toContainText('print(x)');
   await expect(page.getByText('Muestra x')).toBeVisible();
   await expect(page.getByRole('link',{name:'Recorrido'})).toHaveCount(0);
-  await context.unrouteAll({behavior:'wait'}); await context.route('https://www.ider.ninja/python-tutor-content/**', route => route.abort());
+  await context.unrouteAll({behavior:'wait'}); await context.route(`${sourceBase}**`, route => route.abort());
   await page.reload(); await enterCourse(page);
   await expect(page.getByLabel('Código del recorrido')).toContainText('print(x)');
 });
